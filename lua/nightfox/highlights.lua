@@ -78,6 +78,8 @@ function M.apply(spec, config)
 
   hi("StatusLine", { fg = spec.fg3, bg = spec.bg0 })
   hi("StatusLineNC", { fg = spec.fg3, bg = spec.bg0 })
+  -- " @hostname " badge shown over SSH (default and nightfox statuslines).
+  hi("StatusLineRemote", { fg = spec.bg0, bg = spec.palette.green.base, bold = true })
   hi("TabLine", { fg = spec.fg3, bg = spec.bg0 })
   hi("TabLineFill", { bg = spec.bg0 })
   hi("TabLineSel", { fg = spec.fg2, bg = spec.bg1, bold = true })

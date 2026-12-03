@@ -70,6 +70,24 @@ function M._setup_once()
     return vim.v.this_session ~= "" and " $" or ""
   end
 
+  -- Same rule as the default statusline (vim._core.util.remote_host): over
+  -- SSH, show the host once per screen (bottom-left window, or every window
+  -- with laststatus=3). `restore_hl` re-opens whatever highlight the rest of
+  -- the line needs, since "%*" would cancel the outer SLInactiveText wrap.
+  local hostname = vim.env.SSH_CONNECTION and vim.fn.hostname() or nil
+  local function remote_text(restore_hl)
+    if not hostname or hostname == "" then
+      return ""
+    end
+    local win = vim.fn.winnr()
+    local bottom_left = vim.fn.winnr("j") == win and vim.fn.winnr("h") == win
+    if vim.o.laststatus ~= 3 and not bottom_left then
+      return ""
+    end
+    local host = hostname:sub(1, 30):gsub("%%", "%%%%")
+    return ("%%#StatusLineRemote# @%s %s"):format(host, restore_hl)
+  end
+
   -- Fancy (focused, non-terminal): blue parent + bright tail. Focused
   -- terminal: same tail color, no blue accent (kept simple). Unfocused:
   -- unstyled, relies on the outer SLInactiveText wrap in st_statusline().
@@ -362,6 +380,7 @@ function M._setup_once()
     local active = is_focused and not pure_terminal
 
     local left = table.concat({
+      remote_text(active and "%*" or "%#SLInactiveText#"),
       session_text(),
       filepath_text(fancy, active),
       "%h%w%m%r ",

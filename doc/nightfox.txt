@@ -135,6 +135,9 @@ statusline ~
     statusline plugin must be loaded before nightfox for the detection to
     work. Otherwise, set this to `false`.
 
+    Over SSH (`$SSH_CONNECTION` set), it shows a ` @hostname ` badge at the
+    left (|hl-StatusLineRemote|), like Neovim's default statusline.
+
                                                     *nightfox-options-on_load*
 on_load ~
     (function, default: `nil`)
