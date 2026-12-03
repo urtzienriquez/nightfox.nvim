@@ -115,26 +115,49 @@ local function write_cached_theme(name)
   end
 end
 
+-- Used when the desktop theme can't be read (e.g. over SSH, on a server
+-- without gsettings or without the GNOME schema).
+local FALLBACK_THEME = "nightfox"
+
+-- No gsettings at all: skip every check (vim.system would raise ENOENT).
+local has_gsettings = vim.fn.executable("gsettings") == 1
+
+-- gsettings values: 'prefer-dark', 'prefer-light', 'default' (= light).
+-- Anything else (empty output, missing schema, error) -> nil.
+local function theme_from_gsettings(out)
+  if not out then
+    return nil
+  end
+  if out:find("dark") then
+    return "nightfox"
+  end
+  if out:find("light") or out:find("default") then
+    return "dayfox"
+  end
+  return nil
+end
+
 -- Only used on the very first run, before any cache exists.
 local function get_gnome_theme_sync()
-  local handle = io.popen("gsettings get org.gnome.desktop.interface color-scheme")
+  local handle = io.popen("gsettings get org.gnome.desktop.interface color-scheme 2>/dev/null")
   local output = handle and handle:read("*a") or ""
   if handle then
     handle:close()
   end
-  return output:find("dark") and "nightfox" or "dayfox"
+  return theme_from_gsettings(output) or FALLBACK_THEME
 end
 
 -- Reloads only if the real theme differs from what's applied.
 local function refresh_theme_from_gnome()
+  if not has_gsettings then
+    return
+  end
   vim.system(
     { "gsettings", "get", "org.gnome.desktop.interface", "color-scheme" },
     { text = true },
     function(res)
-      if not res or res.code ~= 0 or not res.stdout then
-        return
-      end
-      local theme = res.stdout:find("dark") and "nightfox" or "dayfox"
+      local ok = res and res.code == 0
+      local theme = (ok and theme_from_gsettings(res.stdout)) or FALLBACK_THEME
       vim.schedule(function()
         if vim.g.colors_name ~= theme then
           M.load(theme)
@@ -145,10 +168,21 @@ local function refresh_theme_from_gnome()
   )
 end
 
+-- Register early: M.load() sets 'background', which re-sources
+-- colors/<name>.lua, which calls require("nightfox"). Without this, that
+-- require hits a "loop" error while this file is still loading.
+package.loaded["nightfox"] = M
+
 -- Apply on startup, unless already set by user config.
 if not vim.g.colors_name then
   local cached = read_cached_theme()
-  if cached then
+  if not has_gsettings then
+    -- Nothing to detect with: use the fallback, and fix a stale cache.
+    M.load(FALLBACK_THEME)
+    if cached ~= FALLBACK_THEME then
+      write_cached_theme(FALLBACK_THEME)
+    end
+  elseif cached then
     M.load(cached)
   else
     local theme = get_gnome_theme_sync()
