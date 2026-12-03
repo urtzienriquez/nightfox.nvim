@@ -115,12 +115,19 @@ local function write_cached_theme(name)
   end
 end
 
--- Used when the desktop theme can't be read (e.g. over SSH, on a server
--- without gsettings or without the GNOME schema).
+-- Used when the desktop theme can't (or shouldn't) be read: over SSH, or on
+-- a machine without gsettings or without the GNOME schema.
 local FALLBACK_THEME = "nightfox"
 
--- No gsettings at all: skip every check (vim.system would raise ENOENT).
-local has_gsettings = vim.fn.executable("gsettings") == 1
+-- Over SSH the server's GNOME setting (if any) says nothing about the local
+-- screen; without a desktop D-Bus session gsettings typically reports
+-- 'default' (= light). sshd sets SSH_CONNECTION for every session, including
+-- the remote Nvim started by :connect ssh://.
+local over_ssh = vim.env.SSH_CONNECTION ~= nil or vim.env.SSH_TTY ~= nil
+
+-- Skip every check when there's nothing meaningful to ask (and without
+-- gsettings, vim.system would raise ENOENT).
+local detect_theme = not over_ssh and vim.fn.executable("gsettings") == 1
 
 -- gsettings values: 'prefer-dark', 'prefer-light', 'default' (= light).
 -- Anything else (empty output, missing schema, error) -> nil.
@@ -149,7 +156,7 @@ end
 
 -- Reloads only if the real theme differs from what's applied.
 local function refresh_theme_from_gnome()
-  if not has_gsettings then
+  if not detect_theme then
     return
   end
   vim.system(
@@ -176,7 +183,7 @@ package.loaded["nightfox"] = M
 -- Apply on startup, unless already set by user config.
 if not vim.g.colors_name then
   local cached = read_cached_theme()
-  if not has_gsettings then
+  if not detect_theme then
     -- Nothing to detect with: use the fallback, and fix a stale cache.
     M.load(FALLBACK_THEME)
     if cached ~= FALLBACK_THEME then
