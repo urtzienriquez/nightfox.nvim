@@ -10,6 +10,7 @@ nightfox-options-dim_inactive	nightfox.txt	/*nightfox-options-dim_inactive*
 nightfox-options-inactive_cursorline	nightfox.txt	/*nightfox-options-inactive_cursorline*
 nightfox-options-on_load	nightfox.txt	/*nightfox-options-on_load*
 nightfox-options-statusline	nightfox.txt	/*nightfox-options-statusline*
+nightfox-options-style	nightfox.txt	/*nightfox-options-style*
 nightfox-options-terminal_colors	nightfox.txt	/*nightfox-options-terminal_colors*
 nightfox-options-transparent	nightfox.txt	/*nightfox-options-transparent*
 nightfox-palette	nightfox.txt	/*nightfox-palette*
@@ -19,3 +20,5 @@ nightfox-switching	nightfox.txt	/*nightfox-switching*
 nightfox-theme	nightfox.txt	/*nightfox-theme*
 nightfox.setup()	nightfox.txt	/*nightfox.setup()*
 nightfox.txt	nightfox.txt	/*nightfox.txt*
+nvimfox-light-theme	nightfox.txt	/*nvimfox-light-theme*
+nvimfox-theme	nightfox.txt	/*nvimfox-theme*

@@ -35,10 +35,13 @@ local function setup_highlights(spec)
   vim.api.nvim_set_hl(0, "SLFileNameParent", { fg = palette.blue.base, bold = true })
   vim.api.nvim_set_hl(0, "SLFileNameTail", { fg = spec.fg1, bold = true })
   vim.api.nvim_set_hl(0, "SLEncoding", { fg = spec.bg0, bg = palette.yellow.base })
-  vim.api.nvim_set_hl(0, "SLFileType", { fg = spec.fg1, bg = spec.bg2 })
+  -- With spec.ui (nvimfox) the bar is flat like Neovim's default: segments
+  -- have no bg of their own and inherit StatusLine's.
+  local flat = spec.ui ~= nil
+  vim.api.nvim_set_hl(0, "SLFileType", { fg = spec.fg1, bg = not flat and spec.bg2 or nil })
   vim.api.nvim_set_hl(0, "SLGitBranchText", { fg = spec.fg1 })
-  vim.api.nvim_set_hl(0, "SLPosition", { fg = spec.fg1, bg = spec.bg0 })
-  vim.api.nvim_set_hl(0, "SLInactiveText", { fg = spec.bg4 })
+  vim.api.nvim_set_hl(0, "SLPosition", { fg = spec.fg1, bg = not flat and spec.bg0 or nil })
+  vim.api.nvim_set_hl(0, "SLInactiveText", { fg = flat and spec.ui.statusline_nc.fg or spec.bg4 })
 end
 
 -- Call once from nightfox/init.lua with the resolved spec.

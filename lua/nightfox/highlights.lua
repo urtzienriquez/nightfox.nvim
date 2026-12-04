@@ -78,13 +78,26 @@ function M.apply(spec, config)
   -- EDITOR › Statusline & tabline
   -- --------------------------------------------------------------------------
 
-  hi("StatusLine", { fg = spec.fg3, bg = spec.bg0 })
-  hi("StatusLineNC", { fg = spec.fg3, bg = spec.bg0 })
-  -- " @hostname " badge shown over SSH (default and nightfox statuslines).
-  hi("StatusLineRemote", { fg = spec.bg0, bg = spec.palette.green.base, bold = true })
-  hi("TabLine", { fg = spec.fg3, bg = spec.bg0 })
-  hi("TabLineFill", { bg = spec.bg0 })
-  hi("TabLineSel", { fg = spec.fg2, bg = spec.bg1, bold = true })
+  -- spec.ui (optional, set by nvimfox) overrides these to match Neovim's
+  -- default colorscheme; nightfox/dayfox use their own darker bar.
+  local ui = spec.ui
+  if ui then
+    hi("StatusLine", ui.statusline)
+    hi("StatusLineNC", ui.statusline_nc)
+    -- Default: TabLine -> TabLineFill -> StatusLineNC.
+    hi("TabLine", ui.statusline_nc)
+    hi("TabLineFill", ui.statusline_nc)
+    hi("TabLineSel", { fg = ui.tabline_sel.fg, bg = ui.tabline_sel.bg, bold = true })
+    -- " @hostname " badge shown over SSH (default and nightfox statuslines).
+    hi("StatusLineRemote", { fg = ui.remote.fg, bg = ui.remote.bg, bold = true })
+  else
+    hi("StatusLine", { fg = spec.fg3, bg = spec.bg0 })
+    hi("StatusLineNC", { fg = spec.fg3, bg = spec.bg0 })
+    hi("StatusLineRemote", { fg = spec.bg0, bg = spec.palette.green.base, bold = true })
+    hi("TabLine", { fg = spec.fg3, bg = spec.bg0 })
+    hi("TabLineFill", { bg = spec.bg0 })
+    hi("TabLineSel", { fg = spec.fg2, bg = spec.bg1, bold = true })
+  end
   hi("Title", { fg = syn.func, bold = true, bg = "NONE" })
 
   -- --------------------------------------------------------------------------
@@ -104,7 +117,12 @@ function M.apply(spec, config)
   hi("Visual", { bg = spec.sel0 })
   hi("Search", { fg = spec.fg1, bg = spec.sel1 })
   hi("IncSearch", { fg = spec.bg1, bg = spec.diag.warn })
-  hi("Substitute", { fg = spec.bg1, bg = spec.diag.error })
+  if spec.ui then
+    -- nvimfox: like the default, the :s preview looks like Search (no red).
+    link("Substitute", "Search")
+  else
+    hi("Substitute", { fg = spec.bg1, bg = spec.diag.error })
+  end
   hi("MatchParen", { fg = spec.diag.warn, bold = true })
   link("VisualNOS", "Visual")
   link("CurSearch", "IncSearch")
@@ -157,7 +175,8 @@ function M.apply(spec, config)
   -- --------------------------------------------------------------------------
 
   -- Comments
-  hi("Comment", { fg = syn.comment, italic = true })
+  -- nvimfox sets syn.comment_italic = false (plain, like the default).
+  hi("Comment", { fg = syn.comment, italic = syn.comment_italic ~= false })
 
   -- Constants
   -- hi("Constant", { fg = syn.const })
@@ -168,7 +187,12 @@ function M.apply(spec, config)
   hi("Todo", { fg = spec.bg1, bg = spec.diag.info })
   link("Character", "String")
   link("Float", "Number")
-  link("Boolean", "WarningMsg")
+  -- nvimfox sets syn.boolean (plain); nightfox/dayfox color booleans.
+  if syn.boolean then
+    hi("Boolean", { fg = syn.boolean })
+  else
+    link("Boolean", "WarningMsg")
+  end
 
   -- Identifiers & functions
   hi("Identifier", { fg = syn.ident })
@@ -215,11 +239,12 @@ function M.apply(spec, config)
   -- DIFF › Buffer-level diff highlights
   -- --------------------------------------------------------------------------
 
-  -- No fg on DiffAdd/DiffChange/DiffText so syntax colors stay visible.
-  hi("DiffAdd", { bg = spec.diff.add })
-  hi("DiffChange", { bg = spec.diff.change })
+  -- nightfox/dayfox: no fg on DiffAdd/DiffChange/DiffText so syntax colors
+  -- stay visible. nvimfox sets spec.diff.fg to match Neovim's default.
+  hi("DiffAdd", { fg = spec.diff.fg, bg = spec.diff.add })
+  hi("DiffChange", { fg = spec.diff.fg, bg = spec.diff.change })
   hi("DiffDelete", { fg = spec.diff.delete_fg, bg = spec.diff.delete, bold = true })
-  hi("DiffText", { bg = spec.diff.text, bold = true })
+  hi("DiffText", { fg = spec.diff.fg, bg = spec.diff.text, bold = true })
   link("DiffTextAdd", "DiffText")
 
   -- --------------------------------------------------------------------------
@@ -331,7 +356,12 @@ function M.apply(spec, config)
   link("@keyword.function", "Keyword")
   link("@keyword.operator", "Keyword")
   -- hi("@keyword.operator", { fg = syn.operator })
-  hi("@keyword.return", { fg = syn.builtin0 })
+  -- nvimfox: `return` looks like every other keyword (bold, like the default).
+  if syn.return_is_keyword then
+    link("@keyword.return", "Keyword")
+  else
+    hi("@keyword.return", { fg = syn.builtin0 })
+  end
   hi("@keyword.luadoc", { fg = spec.palette.magenta.bright })
   link("@keyword.return.lua", "Keyword")
   link("@keyword.import", "Include")
@@ -684,7 +714,7 @@ function M.apply_dim_inactive(spec, factor, config)
   local syn = spec.syntax
   local groups = {
     NormalNCDim = { fg = dim(spec.fg1), bg = C.blend_hex(spec.bg1, spec.bg0, 0.7) },
-    CommentDim = { fg = dim(syn.comment), italic = true },
+    CommentDim = { fg = dim(syn.comment), italic = syn.comment_italic ~= false },
     ConstantDim = { fg = dim(syn.const) },
     StringDim = { fg = dim(syn.string) },
     NumberDim = { fg = dim(syn.number) },

@@ -1,4 +1,4 @@
-*nightfox.txt*          Minimal nightfox/dayfox colorscheme for Neovim
+*nightfox.txt*          Minimal nightfox/dayfox/nvimfox colorschemes for Neovim
 
 ==============================================================================
 CONTENTS                                                   *nightfox-contents*
@@ -17,10 +17,21 @@ CONTENTS                                                   *nightfox-contents*
 
 A fork of EdenEast's nightfox.nvim
 (https://github.com/EdenEast/nightfox.nvim), reduced to a minimal Lua-only
-colorscheme with two themes:
+colorscheme with two theme families, each with a dark and a light variant:
 
-  nightfox    dark                                          *nightfox-theme*
-  dayfox      light                                           *dayfox-theme*
+  nightfox        dark                                      *nightfox-theme*
+  dayfox          light                                       *dayfox-theme*
+  nvimfox         dark                                       *nvimfox-theme*
+  nvimfox-light   light                                *nvimfox-light-theme*
+
+nvimfox is Neovim's built-in colorscheme, extended: it uses only Neovim's own
+palette (`NvimDark*`/`NvimLight*`) and keeps its diff colors. Keywords
+(bold), numbers, constants and parameters stay plain like the default; it
+adds a few colors (types, fields and members, builtin calls, purple
+macros/preprocessor; comments plain grey, red only for errors and
+deletions) and gets all the extras of this plugin
+(statusline, inactive cursor line, code-block backgrounds). Choose the family
+for the automatic dark/light selection with |nightfox-options-style|.
 
 There is no compilation step, no extra foxes and no Vim compatibility layer.
 
@@ -41,8 +52,8 @@ Install with the built-in plugin manager (|vim.pack|, Neovim 0.12+) and call
       -- options go here (all optional), see |nightfox-options|
     })
 <
-`require("nightfox")` applies a theme by itself (nightfox or dayfox, picked
-from GNOME, see |nightfox-gnome|), so there is no need to call |:colorscheme|
+`require("nightfox")` applies a theme by itself (dark or light, picked from
+GNOME, see |nightfox-gnome|), so there is no need to call |:colorscheme|
 afterwards.
 
 `setup()` only re-applies the theme when the options passed actually change
@@ -52,23 +63,39 @@ place.
 ==============================================================================
 3. AUTOMATIC THEME SELECTION (GNOME)                          *nightfox-gnome*
 
-On startup the theme is picked from GNOME's
-`org.gnome.desktop.interface color-scheme` setting: nightfox if it contains
-"dark", dayfox otherwise.
+The terminal comes first. Before user config, Neovim asks the terminal for
+its background color and sets 'background'; terminals that report theme
+changes (ghostty, kitty, foot, ...) make it ask again on every switch, also
+over SSH. When the terminal answers, nightfox follows 'background': it
+switches to the matching variant of the current family (`:set bg=light` does
+the same by hand), and GNOME is not polled, so nothing races. On SIGWINCH and
+|FocusGained| the terminal is asked again, for terminals that don't push
+change reports.
+
+GNOME is the fallback, for GUIs and terminals that don't answer. Then the
+theme is picked from GNOME's `org.gnome.desktop.interface color-scheme`
+setting: the dark variant
+(nightfox / nvimfox) if it contains "dark", the light one (dayfox /
+nvimfox-light) for "light" or "default". The family is the one of the theme
+currently loaded (or last used), else |nightfox-options-style|.
 
 - The last detected theme is cached in `stdpath("state")/nightfox_theme` and
   applied right away. A `gsettings` check then runs asynchronously after
   startup and switches the theme if the cache was stale.
 - On the first run, with no cache yet, `gsettings` is queried synchronously
-  once. If it is unavailable (non-GNOME desktops), this falls back to dayfox.
+  once.
 - GNOME is checked again when Neovim regains focus (|FocusGained|, at most
   every 2 seconds) and on every terminal resize (SIGWINCH). If the GNOME
-  setting differs from the current theme, the theme is switched to match.
+  setting asks for the other variant, the theme is switched to match.
+- When the terminal doesn't answer and `gsettings` is missing or fails, or
+  Neovim runs over SSH (`$SSH_CONNECTION` or `$SSH_TTY` set), the dark
+  variant is used: over SSH the server's desktop setting says nothing about
+  your screen (the terminal's answer, when there is one, does).
 
-As a consequence, a theme picked manually with |:colorscheme| is replaced by
-the GNOME one on the next check if the two differ. The sync cannot be
-disabled currently. When `gsettings` fails (e.g. not on GNOME), the checks do
-nothing and the manually picked theme stays.
+As a consequence, a dark/light variant picked manually with |:colorscheme| is
+replaced on the next check if it doesn't match GNOME. The family you pick
+does stick: `:colorscheme nvimfox` keeps switching between nvimfox and
+nvimfox-light. The sync cannot be disabled currently.
 
 ==============================================================================
 4. OPTIONS                                                  *nightfox-options*
@@ -76,6 +103,7 @@ nothing and the manually picked theme stays.
 All options are passed to |nightfox.setup()|. Defaults:
 >lua
     require("nightfox").setup({
+      style           = "nightfox",
       transparent     = false,
       terminal_colors = true,
       dim_inactive    = false,
@@ -85,6 +113,16 @@ All options are passed to |nightfox.setup()|. Defaults:
       statusline      = true,
       on_load         = nil,
     })
+<
+                                                      *nightfox-options-style*
+style ~
+    (string, default: `"nightfox"`)
+    Theme family used by the automatic dark/light selection: `"nightfox"`
+    (nightfox/dayfox) or `"nvimfox"` (nvimfox/nvimfox-light). Passing `style`
+    switches to that family right away, keeping the current dark/light
+    variant.
+>lua
+    require("nightfox").setup({ style = "nvimfox" })
 <
                                                 *nightfox-options-transparent*
 transparent ~
@@ -258,14 +296,16 @@ Plain hex fields (no variants): `comment`, `bg0`-`bg4`, `fg0`-`fg3`, `sel0`,
 ==============================================================================
 8. SWITCHING THEMES                                       *nightfox-switching*
 
-Both themes can be loaded at any time:
+All themes can be loaded at any time:
 >vim
     :colorscheme nightfox
     :colorscheme dayfox
+    :colorscheme nvimfox
+    :colorscheme nvimfox-light
 <
-On GNOME, a manually selected theme only lasts until the next GNOME check
-(focus regained or terminal resized), which switches back to the theme
-matching the GNOME setting. See |nightfox-gnome|.
+On GNOME, a manually selected dark/light variant only lasts until the next
+GNOME check (focus regained or terminal resized), which switches to the
+variant matching the GNOME setting, within the same family. See |nightfox-gnome|.
 
 Toggle example:
 >lua
