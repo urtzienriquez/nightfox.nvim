@@ -143,6 +143,28 @@ function M.apply(spec, config)
     hi("Italic", { italic = true })
 
   else
+    -- spec.recolor: replace colors of the default groups (nvimfox: softer
+    -- white), wherever they are used (fg, bg or sp).
+    if spec.recolor then
+      local map = {}
+      for from, to in pairs(spec.recolor) do
+        map[tonumber(from:sub(2), 16)] = to
+      end
+      for name, h in pairs(vim.api.nvim_get_hl(0, {})) do
+        if not h.link then
+          local changed = false
+          for _, key in ipairs({ "fg", "bg", "sp" }) do
+            if h[key] and map[h[key]] then
+              h[key] = map[h[key]]
+              changed = true
+            end
+          end
+          if changed then
+            hi(name, h)
+          end
+        end
+      end
+    end
     -- Groups used by this plugin's features (inactive-window cursor line
     -- and cursor line number), on top of the default UI.
     hi("CursorLineNC", { underdashed = true, sp = spec.fg3 })

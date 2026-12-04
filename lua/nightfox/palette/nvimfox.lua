@@ -62,7 +62,7 @@ local palette = {
   bg4 = nv.dark_grey4,
 
   fg0 = nv.light_grey1,
-  fg1 = nv.light_grey2, -- Normal text
+  fg1 = "#d2d4db", -- Normal text: the default's white (light_grey2), a bit softer
   fg2 = nv.light_grey3,
   fg3 = C.blend_hex(nv.dark_grey4, nv.light_grey4, 0.6), -- line numbers, muted UI
 
@@ -89,6 +89,8 @@ local function generate_spec(pal)
   -- for this plugin's additions: namespaces/packages and
   -- the LaTeX/Rnoweb/R Markdown highlights.
   spec.default_syntax = true
+  -- Softer white: every default group using NvimLightGrey2 gets fg1 instead.
+  spec.recolor = { [nv.light_grey2] = pal.fg1 }
   spec.syntax = {
     builtin1 = pal.blue.dim, -- namespaces/packages, markdown inline code
     conditional = pal.magenta.base, -- Rnoweb/jnoweb chunk headers
