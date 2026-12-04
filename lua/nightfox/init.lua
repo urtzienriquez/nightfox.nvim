@@ -212,12 +212,42 @@ local over_ssh = vim.env.SSH_CONNECTION ~= nil or vim.env.SSH_TTY ~= nil
 -- (plugin load, after Neovim's startup query) 'background' being set means
 -- the terminal answered (or the user set it explicitly: follow that too).
 local terminal_reports = vim.api.nvim_get_option_info2("background", {}).was_set
+
+-- "rgb:RRRR/GGGG/BBBB" (1-4 hex digits per channel) -> "dark"/"light",
+-- with the same luminance rule as Neovim's own detection.
+local function mode_from_osc11(seq)
+  local r, g, b = seq:match("^\027%]11;rgba?:(%x+)/(%x+)/(%x+)")
+  if not r then
+    return nil
+  end
+  local function intensity(c)
+    c = c:sub(1, 4)
+    return tonumber(c, 16) / (16 ^ #c - 1)
+  end
+  local luminance = 0.299 * intensity(r) + 0.587 * intensity(g) + 0.114 * intensity(b)
+  return luminance < 0.5 and "dark" or "light"
+end
+
+-- Follow every terminal answer ourselves. Neovim's own handler stops for
+-- good once 'background' is set by a script, and M.load() sets it on every
+-- load, so after the first theme switch it would ignore the terminal.
 vim.api.nvim_create_autocmd("TermResponse", {
   group = vim.api.nvim_create_augroup("NightfoxTermBackground", { clear = true }),
   callback = function(ev)
     local seq = ev.data and ev.data.sequence or ""
-    if seq:find("^\027%]11;") then
-      terminal_reports = true
+    if not seq:find("^\027%]11;") then
+      return
+    end
+    terminal_reports = true
+    local mode = mode_from_osc11(seq)
+    if mode and vim.o.background ~= mode then
+      vim.schedule(function()
+        -- Setting 'background' re-sources colors/<colors_name>.lua, and
+        -- M.load() then loads the family's variant for it.
+        if vim.o.background ~= mode then
+          vim.o.background = mode
+        end
+      end)
     end
   end,
 })
