@@ -47,7 +47,7 @@ local palette = {
   -- Nvim's palette has no orange/pink/extra blues: reuse the closest hues.
   orange = yellow,
   pink = magenta,
-  pblue = C.make_shade(nv.dark_grey2, 0.15, -0.15), -- @variable.parameter: plain text
+  pblue = C.make_shade(nv.dark_grey2, 0.15, -0.15),
   ecyan = cyan,
 
   comment = nv.dark_grey4,
@@ -82,33 +82,15 @@ local function generate_spec(pal)
     sel1 = pal.sel1,
   }
 
-  -- Secondary roles use the lighter shade (.bright) here: on a light
-  -- background that's the "softer" variant.
+  -- Syntax is Neovim's default (spec.default_syntax). These few colors are
+  -- for this plugin's additions: namespaces/packages and
+  -- the LaTeX/Rnoweb/R Markdown highlights.
+  spec.default_syntax = true
   spec.syntax = {
-    bracket = spec.fg2,
-    builtin0 = pal.cyan.bright,
-    builtin1 = pal.blue.bright,
-    builtin2 = spec.fg1, -- builtin constants (nil, true): plain, like the default
-    builtin3 = pal.magenta.base, -- no red in syntax: purple instead
-    comment = pal.comment,
-    comment_italic = false, -- plain comments, like the default
-    conditional = pal.magenta.base,
-    const = spec.fg1,
-    dep = spec.fg3,
-    field = pal.blue.bright,
-    func = pal.cyan.base,
-    ident = spec.fg1,
-    keyword = pal.magenta.base,
-    return_is_keyword = true, -- `return` bold plain like other keywords
-    number = spec.fg1,
-    boolean = spec.fg1,
-    operator = spec.fg2,
-    preproc = pal.magenta.base, -- macros/preprocessor: purple (no red)
-    regex = pal.yellow.bright,
-    statement = pal.magenta.base,
-    string = pal.green.base,
-    type = pal.blue.base,
-    variable = spec.fg1,
+    builtin1 = pal.blue.bright, -- namespaces/packages, markdown inline code
+    conditional = pal.magenta.base, -- Rnoweb/jnoweb chunk headers
+    func = pal.cyan.base, -- the default's Function cyan: R.nvim title
+    keyword = pal.magenta.base, -- citations and refs in R Markdown/LaTeX
   }
 
   spec.diag = {
@@ -119,38 +101,10 @@ local function generate_spec(pal)
     ok = pal.green.base,
   }
 
-  spec.diag_bg = {
-    error = C.blend_hex(spec.bg1, spec.diag.error, 0.15),
-    warn = C.blend_hex(spec.bg1, spec.diag.warn, 0.15),
-    info = C.blend_hex(spec.bg1, spec.diag.info, 0.15),
-    hint = C.blend_hex(spec.bg1, spec.diag.hint, 0.15),
-    ok = C.blend_hex(spec.bg1, spec.diag.ok, 0.15),
-  }
-
-  -- Neovim's own diff colors (unchanged from the default colorscheme).
-  spec.diff = {
-    fg = nv.dark_grey1,
-    add = nv.light_green,
-    change = nv.light_grey4,
-    text = nv.light_cyan,
-    delete = nil, -- no bg, just bold red filler
-    delete_fg = nv.dark_red,
-  }
-
-  -- Statusline/tabline exactly as in Neovim's default colorscheme.
+  -- Flat statusline segments, like Neovim's default (statusline.lua);
+  -- inactive text in the default's StatusLineNC fg.
   spec.ui = {
-    statusline = { fg = nv.dark_grey2, bg = nv.light_grey4 },
-    statusline_nc = { fg = nv.dark_grey3, bg = nv.light_grey3 },
-    tabline_sel = { fg = spec.fg1, bg = spec.bg1 }, -- default: fg=fg bg=bg
-    remote = { fg = nv.dark_grey1, bg = nv.light_green }, -- default links DiffAdd
-  }
-
-  spec.git = {
-    add = pal.green.base,
-    removed = pal.red.base,
-    changed = pal.cyan.base,
-    conflict = pal.yellow.base,
-    ignored = pal.comment,
+    statusline_nc = { fg = nv.dark_grey3 },
   }
 
   return spec

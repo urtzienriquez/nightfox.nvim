@@ -19,142 +19,152 @@ function M.apply(spec, config)
   local bg1 = trans and "NONE" or spec.bg1
   local active_gutter = config and config.active_gutter or false
   local gutter_bg = active_gutter and spec.bg0 or spec.bg1
+  -- nvimfox: Neovim's default colorscheme (restored by `hi clear` in load())
+  -- stays as is; only this plugin's features and a few additions are set.
+  local default = spec.default_syntax
 
-  -- --------------------------------------------------------------------------
-  -- EDITOR › Core
-  -- --------------------------------------------------------------------------
+  if not default then
+    -- --------------------------------------------------------------------------
+    -- EDITOR › Core
+    -- --------------------------------------------------------------------------
 
-  hi("Normal", { fg = spec.fg1, bg = bg1 })
-  hi("NormalNC", { fg = spec.fg1, bg = trans and "NONE" or spec.bg1 })
-  hi("NormalFloat", { fg = spec.fg1, bg = spec.bg1 })
-  hi("FloatBorder", { fg = spec.fg3 })
-  hi("ColorColumn", { bg = spec.bg2 })
-  hi("Conceal", { fg = spec.bg4 })
-  hi("EndOfBuffer", { fg = spec.bg1 })
-  hi("NonText", { fg = spec.bg4 })
-  hi("Whitespace", { fg = spec.bg3 })
-  link("SpecialKey", "FloatBorder")
+    hi("Normal", { fg = spec.fg1, bg = bg1 })
+    hi("NormalNC", { fg = spec.fg1, bg = trans and "NONE" or spec.bg1 })
+    hi("NormalFloat", { fg = spec.fg1, bg = spec.bg1 })
+    hi("FloatBorder", { fg = spec.fg3 })
+    hi("ColorColumn", { bg = spec.bg2 })
+    hi("Conceal", { fg = spec.bg4 })
+    hi("EndOfBuffer", { fg = spec.bg1 })
+    hi("NonText", { fg = spec.bg4 })
+    hi("Whitespace", { fg = spec.bg3 })
+    link("SpecialKey", "FloatBorder")
 
-  -- --------------------------------------------------------------------------
-  -- EDITOR › Cursor & current line
-  -- --------------------------------------------------------------------------
+    -- --------------------------------------------------------------------------
+    -- EDITOR › Cursor & current line
+    -- --------------------------------------------------------------------------
 
-  hi("Cursor", { fg = spec.bg1, bg = spec.fg1 })
-  hi("CursorLine", { bg = spec.bg3 })
-  -- Cursor line of inactive windows: just a dashed underline, no bg.
-  hi("CursorLineNC", { underdashed = true, sp = spec.fg3 })
-  hi("CursorLineNr", { bg = gutter_bg, fg = spec.diag.warn, bold = true })
-  hi("CursorLineNrNC", { fg = spec.fg3, bold = true })
-  hi("MsgArea", { fg = spec.fg1, bg = spec.bg1 })
-  link("lCursor", "Cursor")
-  link("CursorIM", "Cursor")
-  link("CursorColumn", "CursorLine")
+    hi("Cursor", { fg = spec.bg1, bg = spec.fg1 })
+    hi("CursorLine", { bg = spec.bg3 })
+    -- Cursor line of inactive windows: just a dashed underline, no bg.
+    hi("CursorLineNC", { underdashed = true, sp = spec.fg3 })
+    hi("CursorLineNr", { bg = gutter_bg, fg = spec.diag.warn, bold = true })
+    hi("CursorLineNrNC", { fg = spec.fg3, bold = true })
+    hi("MsgArea", { fg = spec.fg1, bg = spec.bg1 })
+    link("lCursor", "Cursor")
+    link("CursorIM", "Cursor")
+    link("CursorColumn", "CursorLine")
 
-  -- --------------------------------------------------------------------------
-  -- EDITOR › Gutter (line numbers, signs, folds)
-  -- --------------------------------------------------------------------------
+    -- --------------------------------------------------------------------------
+    -- EDITOR › Gutter (line numbers, signs, folds)
+    -- --------------------------------------------------------------------------
 
-  hi("LineNr", { fg = spec.fg3, bg = gutter_bg })
-  hi("SignColumn", { fg = spec.fg3, bg = gutter_bg })
-  hi("FoldColumn", { fg = spec.fg3, bg = gutter_bg })
+    hi("LineNr", { fg = spec.fg3, bg = gutter_bg })
+    hi("SignColumn", { fg = spec.fg3, bg = gutter_bg })
+    hi("FoldColumn", { fg = spec.fg3, bg = gutter_bg })
 
-  hi("LineNrNC", { fg = spec.fg3, bg = spec.bg1 })
-  hi("LineNrAboveNC", { fg = spec.fg3, bg = spec.bg1 })
-  hi("LineNrBelowNC", { fg = spec.fg3, bg = spec.bg1 })
-  hi("SignColumnNC", { fg = spec.fg3, bg = spec.bg1 })
-  hi("FoldColumnNC", { fg = spec.fg3, bg = spec.bg1 })
-  hi("Folded", { fg = spec.fg3, bg = spec.bg2 })
+    hi("LineNrNC", { fg = spec.fg3, bg = spec.bg1 })
+    hi("LineNrAboveNC", { fg = spec.fg3, bg = spec.bg1 })
+    hi("LineNrBelowNC", { fg = spec.fg3, bg = spec.bg1 })
+    hi("SignColumnNC", { fg = spec.fg3, bg = spec.bg1 })
+    hi("FoldColumnNC", { fg = spec.fg3, bg = spec.bg1 })
+    hi("Folded", { fg = spec.fg3, bg = spec.bg2 })
 
-  -- --------------------------------------------------------------------------
-  -- EDITOR › Windows & splits
-  -- --------------------------------------------------------------------------
+    -- --------------------------------------------------------------------------
+    -- EDITOR › Windows & splits
+    -- --------------------------------------------------------------------------
 
-  hi("WinSeparator", { fg = spec.fg3 })
-  hi("WinBar", { fg = spec.fg3, bg = bg1, bold = true })
-  hi("WinBarNC", { fg = spec.fg3, bg = bg1, bold = true })
-  link("VertSplit", "WinSeparator")
+    hi("WinSeparator", { fg = spec.fg3 })
+    hi("WinBar", { fg = spec.fg3, bg = bg1, bold = true })
+    hi("WinBarNC", { fg = spec.fg3, bg = bg1, bold = true })
+    link("VertSplit", "WinSeparator")
 
-  -- --------------------------------------------------------------------------
-  -- EDITOR › Statusline & tabline
-  -- --------------------------------------------------------------------------
+    -- --------------------------------------------------------------------------
+    -- EDITOR › Statusline & tabline
+    -- --------------------------------------------------------------------------
 
-  -- spec.ui (optional, set by nvimfox) overrides these to match Neovim's
-  -- default colorscheme; nightfox/dayfox use their own darker bar.
-  local ui = spec.ui
-  if ui then
-    hi("StatusLine", ui.statusline)
-    hi("StatusLineNC", ui.statusline_nc)
-    -- Default: TabLine -> TabLineFill -> StatusLineNC.
-    hi("TabLine", ui.statusline_nc)
-    hi("TabLineFill", ui.statusline_nc)
-    hi("TabLineSel", { fg = ui.tabline_sel.fg, bg = ui.tabline_sel.bg, bold = true })
-    -- " @hostname " badge shown over SSH (default and nightfox statuslines).
-    hi("StatusLineRemote", { fg = ui.remote.fg, bg = ui.remote.bg, bold = true })
-  else
     hi("StatusLine", { fg = spec.fg3, bg = spec.bg0 })
     hi("StatusLineNC", { fg = spec.fg3, bg = spec.bg0 })
+    -- " @hostname " badge shown over SSH (default and nightfox statuslines).
     hi("StatusLineRemote", { fg = spec.bg0, bg = spec.palette.green.base, bold = true })
     hi("TabLine", { fg = spec.fg3, bg = spec.bg0 })
     hi("TabLineFill", { bg = spec.bg0 })
     hi("TabLineSel", { fg = spec.fg2, bg = spec.bg1, bold = true })
-  end
-  hi("Title", { fg = syn.func, bold = true, bg = "NONE" })
+    hi("Title", { fg = syn.func, bold = true, bg = "NONE" })
 
-  -- --------------------------------------------------------------------------
-  -- EDITOR › Popup menu
-  -- --------------------------------------------------------------------------
+    -- --------------------------------------------------------------------------
+    -- EDITOR › Popup menu
+    -- --------------------------------------------------------------------------
 
-  hi("Pmenu", { bg = spec.bg2 })
-  hi("PmenuSel", { bg = spec.sel1 })
-  hi("PmenuSbar", { bg = spec.bg2 })
-  hi("PmenuThumb", { bg = spec.bg3 })
-  link("WildMenu", "Pmenu")
+    hi("Pmenu", { bg = spec.bg2 })
+    hi("PmenuSel", { bg = spec.sel1 })
+    hi("PmenuSbar", { bg = spec.bg2 })
+    hi("PmenuThumb", { bg = spec.bg3 })
+    link("WildMenu", "Pmenu")
 
-  -- --------------------------------------------------------------------------
-  -- EDITOR › Selection & search
-  -- --------------------------------------------------------------------------
+    -- --------------------------------------------------------------------------
+    -- EDITOR › Selection & search
+    -- --------------------------------------------------------------------------
 
-  hi("Visual", { bg = spec.sel0 })
-  hi("Search", { fg = spec.fg1, bg = spec.sel1 })
-  hi("IncSearch", { fg = spec.bg1, bg = spec.diag.warn })
-  if spec.ui then
-    -- nvimfox: like the default, the :s preview looks like Search (no red).
-    link("Substitute", "Search")
-  else
+    hi("Visual", { bg = spec.sel0 })
+    hi("Search", { fg = spec.fg1, bg = spec.sel1 })
+    hi("IncSearch", { fg = spec.bg1, bg = spec.diag.warn })
     hi("Substitute", { fg = spec.bg1, bg = spec.diag.error })
+    hi("MatchParen", { fg = spec.diag.warn, bold = true })
+    link("VisualNOS", "Visual")
+    link("CurSearch", "IncSearch")
+
+    -- --------------------------------------------------------------------------
+    -- EDITOR › Messages & prompts
+    -- --------------------------------------------------------------------------
+
+    hi("ModeMsg", { fg = spec.diag.warn, bold = true })
+    hi("MoreMsg", { fg = spec.diag.info, bold = true })
+    hi("ErrorMsg", { fg = spec.diag.error })
+    hi("WarningMsg", { fg = spec.diag.warn })
+    hi("Directory", { fg = syn.func })
+    link("Question", "MoreMsg")
+    link("QuickFixLine", "CursorLine")
+
+    -- --------------------------------------------------------------------------
+    -- EDITOR › Spell
+    -- --------------------------------------------------------------------------
+
+    hi("SpellBad", { sp = spec.diag.error, undercurl = true })
+    hi("SpellCap", { sp = spec.diag.warn, undercurl = true })
+    hi("SpellLocal", { sp = spec.diag.info, undercurl = true })
+    hi("SpellRare", { sp = spec.diag.info, undercurl = true })
+
+    -- --------------------------------------------------------------------------
+    -- EDITOR › Misc formatting
+    -- --------------------------------------------------------------------------
+
+    hi("Underlined", { underline = true })
+    hi("Bold", { bold = true })
+    hi("Italic", { italic = true })
+
+  else
+    -- Groups used by this plugin's features (inactive-window cursor line
+    -- and cursor line number), on top of the default UI.
+    hi("CursorLineNC", { underdashed = true, sp = spec.fg3 })
+    -- Cursor line number in the warning color (the default: bold only).
+    local warn = vim.api.nvim_get_hl(0, { name = "WarningMsg", link = false })
+    hi("CursorLineNr", { fg = warn.fg, bold = true })
+    local line_nr = vim.api.nvim_get_hl(0, { name = "LineNr", link = false })
+    hi("CursorLineNrNC", { fg = line_nr.fg, bold = true })
+    for _, g in ipairs({ "LineNr", "LineNrAbove", "LineNrBelow", "SignColumn", "FoldColumn" }) do
+      link(g .. "NC", g)
+    end
+    -- Diagnostic virtual text on a tinted background (the default's colors).
+    local C = require("nightfox.color")
+    local normal_bg = string.format("#%06x", vim.api.nvim_get_hl(0, { name = "Normal" }).bg)
+    for _, d in ipairs({ "Error", "Warn", "Info", "Hint", "Ok" }) do
+      local fg = vim.api.nvim_get_hl(0, { name = "Diagnostic" .. d, link = false }).fg
+      if fg then
+        local hex = string.format("#%06x", fg)
+        hi("DiagnosticVirtualText" .. d, { fg = hex, bg = C.blend_hex(normal_bg, hex, 0.15) })
+      end
+    end
   end
-  hi("MatchParen", { fg = spec.diag.warn, bold = true })
-  link("VisualNOS", "Visual")
-  link("CurSearch", "IncSearch")
-
-  -- --------------------------------------------------------------------------
-  -- EDITOR › Messages & prompts
-  -- --------------------------------------------------------------------------
-
-  hi("ModeMsg", { fg = spec.diag.warn, bold = true })
-  hi("MoreMsg", { fg = spec.diag.info, bold = true })
-  hi("ErrorMsg", { fg = spec.diag.error })
-  hi("WarningMsg", { fg = spec.diag.warn })
-  hi("Directory", { fg = syn.func })
-  link("Question", "MoreMsg")
-  link("QuickFixLine", "CursorLine")
-
-  -- --------------------------------------------------------------------------
-  -- EDITOR › Spell
-  -- --------------------------------------------------------------------------
-
-  hi("SpellBad", { sp = spec.diag.error, undercurl = true })
-  hi("SpellCap", { sp = spec.diag.warn, undercurl = true })
-  hi("SpellLocal", { sp = spec.diag.info, undercurl = true })
-  hi("SpellRare", { sp = spec.diag.info, undercurl = true })
-
-  -- --------------------------------------------------------------------------
-  -- EDITOR › Misc formatting
-  -- --------------------------------------------------------------------------
-
-  hi("Underlined", { underline = true })
-  hi("Bold", { bold = true })
-  hi("Italic", { italic = true })
 
   -- --------------------------------------------------------------------------
   -- EDITOR › Notification area (msg filetype)
@@ -170,242 +180,247 @@ function M.apply(spec, config)
     end,
   })
 
-  -- --------------------------------------------------------------------------
-  -- SYNTAX › Base groups
-  -- --------------------------------------------------------------------------
+  if not default then
+    -- --------------------------------------------------------------------------
+    -- SYNTAX › Base groups
+    -- --------------------------------------------------------------------------
 
-  -- Comments
-  -- nvimfox sets syn.comment_italic = false (plain, like the default).
-  hi("Comment", { fg = syn.comment, italic = syn.comment_italic ~= false })
+    -- Comments
+    hi("Comment", { fg = syn.comment, italic = true })
 
-  -- Constants
-  -- hi("Constant", { fg = syn.const })
-  hi("Constant", { fg = spec.fg1, bold = true })
-  hi("String", { fg = syn.string })
-  hi("Number", { fg = syn.number })
-  hi("Error", { fg = spec.diag.error })
-  hi("Todo", { fg = spec.bg1, bg = spec.diag.info })
-  link("Character", "String")
-  link("Float", "Number")
-  -- nvimfox sets syn.boolean (plain); nightfox/dayfox color booleans.
-  if syn.boolean then
-    hi("Boolean", { fg = syn.boolean })
-  else
+    -- Constants
+    -- hi("Constant", { fg = syn.const })
+    hi("Constant", { fg = spec.fg1, bold = true })
+    hi("String", { fg = syn.string })
+    hi("Number", { fg = syn.number })
+    hi("Error", { fg = spec.diag.error })
+    hi("Todo", { fg = spec.bg1, bg = spec.diag.info })
+    link("Character", "String")
+    link("Float", "Number")
     link("Boolean", "WarningMsg")
+
+    -- Identifiers & functions
+    hi("Identifier", { fg = syn.ident })
+    hi("Function", { fg = syn.func })
+
+    -- Statements & control flow
+    hi("Statement", { fg = syn.keyword })
+    hi("Conditional", { fg = syn.conditional })
+    hi("Operator", { fg = syn.operator })
+    -- hi("Keyword", { fg = syn.keyword })
+    hi("Keyword", { fg = spec.fg1, bold = true })
+    link("Repeat", "Conditional")
+    link("Label", "Conditional")
+    link("Exception", "Keyword")
+
+    -- Pre-processor
+    hi("PreProc", { fg = syn.preproc })
+    link("Include", "PreProc")
+    link("Define", "PreProc")
+    link("Macro", "PreProc")
+    link("PreCondit", "PreProc")
+
+    -- Types
+    hi("Type", { fg = syn.type })
+    link("StorageClass", "Type")
+    link("Structure", "Type")
+    link("Typedef", "Type")
+
+    -- Special
+    hi("Special", { fg = syn.ident })
+    link("SpecialChar", "Special")
+    link("Tag", "Special")
+    link("Delimiter", "Special")
+    link("SpecialComment", "Special")
+    link("Debug", "Special")
+
   end
 
-  -- Identifiers & functions
-  hi("Identifier", { fg = syn.ident })
-  hi("Function", { fg = syn.func })
-
-  -- Statements & control flow
-  hi("Statement", { fg = syn.keyword })
-  hi("Conditional", { fg = syn.conditional })
-  hi("Operator", { fg = syn.operator })
-  -- hi("Keyword", { fg = syn.keyword })
-  hi("Keyword", { fg = spec.fg1, bold = true })
-  link("Repeat", "Conditional")
-  link("Label", "Conditional")
-  link("Exception", "Keyword")
-
-  -- Pre-processor
-  hi("PreProc", { fg = syn.preproc })
-  link("Include", "PreProc")
-  link("Define", "PreProc")
-  link("Macro", "PreProc")
-  link("PreCondit", "PreProc")
-
-  -- Types
-  hi("Type", { fg = syn.type })
-  link("StorageClass", "Type")
-  link("Structure", "Type")
-  link("Typedef", "Type")
-
-  -- Special
-  hi("Special", { fg = syn.ident })
-  link("SpecialChar", "Special")
-  link("Tag", "Special")
-  link("Delimiter", "Special")
-  link("SpecialComment", "Special")
-  link("Debug", "Special")
-
+  -- Markdown / LaTeX additions (all themes)
   hi("markdownCode", { fg = syn.keyword })
   hi("@markup.raw.markdown_inline", { fg = syn.builtin1 })
   hi("@string.escape.markdown_inline", { fg = syn.keyword })
   link("@markup.math.latex", "Function")
   link("@operator.latex", "Function")
 
-  -- --------------------------------------------------------------------------
-  -- DIFF › Buffer-level diff highlights
-  -- --------------------------------------------------------------------------
+  if not default then
 
-  -- nightfox/dayfox: no fg on DiffAdd/DiffChange/DiffText so syntax colors
-  -- stay visible. nvimfox sets spec.diff.fg to match Neovim's default.
-  hi("DiffAdd", { fg = spec.diff.fg, bg = spec.diff.add })
-  hi("DiffChange", { fg = spec.diff.fg, bg = spec.diff.change })
-  hi("DiffDelete", { fg = spec.diff.delete_fg, bg = spec.diff.delete, bold = true })
-  hi("DiffText", { fg = spec.diff.fg, bg = spec.diff.text, bold = true })
-  link("DiffTextAdd", "DiffText")
+    -- --------------------------------------------------------------------------
+    -- DIFF › Buffer-level diff highlights
+    -- --------------------------------------------------------------------------
 
-  -- --------------------------------------------------------------------------
-  -- DIFF › diff/patch filetype syntax
-  -- --------------------------------------------------------------------------
+    -- No fg on DiffAdd/DiffChange/DiffText so syntax colors stay visible.
+    hi("DiffAdd", { bg = spec.diff.add })
+    hi("DiffChange", { bg = spec.diff.change })
+    hi("DiffDelete", { fg = spec.diff.delete_fg, bg = spec.diff.delete, bold = true })
+    hi("DiffText", { bg = spec.diff.text, bold = true })
+    link("DiffTextAdd", "DiffText")
 
-  hi("diffAdded", { fg = spec.git.add })
-  hi("diffRemoved", { fg = spec.git.removed })
-  hi("diffChanged", { fg = spec.git.changed })
-  hi("diffOldFile", { fg = spec.diag.warn })
-  hi("diffNewFile", { fg = spec.diag.hint })
-  hi("diffFile", { fg = spec.diag.info })
-  hi("diffLine", { fg = syn.builtin2 })
-  hi("diffIndexLine", { fg = syn.preproc })
+    -- --------------------------------------------------------------------------
+    -- DIFF › diff/patch filetype syntax
+    -- --------------------------------------------------------------------------
 
-  -- --------------------------------------------------------------------------
-  -- DIAGNOSTICS
-  -- --------------------------------------------------------------------------
+    hi("diffAdded", { fg = spec.git.add })
+    hi("diffRemoved", { fg = spec.git.removed })
+    hi("diffChanged", { fg = spec.git.changed })
+    hi("diffOldFile", { fg = spec.diag.warn })
+    hi("diffNewFile", { fg = spec.diag.hint })
+    hi("diffFile", { fg = spec.diag.info })
+    hi("diffLine", { fg = syn.builtin2 })
+    hi("diffIndexLine", { fg = syn.preproc })
 
-  -- Base colors
-  hi("DiagnosticError", { fg = spec.diag.error })
-  hi("DiagnosticWarn", { fg = spec.diag.warn })
-  hi("DiagnosticInfo", { fg = spec.diag.info })
-  hi("DiagnosticHint", { fg = spec.diag.hint })
-  hi("DiagnosticOk", { fg = spec.diag.ok })
+    -- --------------------------------------------------------------------------
+    -- DIAGNOSTICS
+    -- --------------------------------------------------------------------------
 
-  -- Sign column
-  link("DiagnosticSignError", "DiagnosticError")
-  link("DiagnosticSignWarn", "DiagnosticWarn")
-  link("DiagnosticSignInfo", "DiagnosticInfo")
-  link("DiagnosticSignHint", "DiagnosticHint")
-  link("DiagnosticSignOk", "DiagnosticOk")
+    -- Base colors
+    hi("DiagnosticError", { fg = spec.diag.error })
+    hi("DiagnosticWarn", { fg = spec.diag.warn })
+    hi("DiagnosticInfo", { fg = spec.diag.info })
+    hi("DiagnosticHint", { fg = spec.diag.hint })
+    hi("DiagnosticOk", { fg = spec.diag.ok })
 
-  -- Virtual text (tinted background)
-  hi("DiagnosticVirtualTextError", { fg = spec.diag.error, bg = spec.diag_bg.error })
-  hi("DiagnosticVirtualTextWarn", { fg = spec.diag.warn, bg = spec.diag_bg.warn })
-  hi("DiagnosticVirtualTextInfo", { fg = spec.diag.info, bg = spec.diag_bg.info })
-  hi("DiagnosticVirtualTextHint", { fg = spec.diag.hint, bg = spec.diag_bg.hint })
-  hi("DiagnosticVirtualTextOk", { fg = spec.diag.ok, bg = spec.diag_bg.ok })
+    -- Sign column
+    link("DiagnosticSignError", "DiagnosticError")
+    link("DiagnosticSignWarn", "DiagnosticWarn")
+    link("DiagnosticSignInfo", "DiagnosticInfo")
+    link("DiagnosticSignHint", "DiagnosticHint")
+    link("DiagnosticSignOk", "DiagnosticOk")
 
-  -- Underlines
-  hi("DiagnosticUnderlineError", { undercurl = true, sp = spec.diag.error })
-  hi("DiagnosticUnderlineWarn", { undercurl = true, sp = spec.diag.warn })
-  hi("DiagnosticUnderlineInfo", { undercurl = true, sp = spec.diag.info })
-  hi("DiagnosticUnderlineHint", { undercurl = true, sp = spec.diag.hint })
-  hi("DiagnosticUnderlineOk", { undercurl = true, sp = spec.diag.ok })
+    -- Virtual text (tinted background)
+    hi("DiagnosticVirtualTextError", { fg = spec.diag.error, bg = spec.diag_bg.error })
+    hi("DiagnosticVirtualTextWarn", { fg = spec.diag.warn, bg = spec.diag_bg.warn })
+    hi("DiagnosticVirtualTextInfo", { fg = spec.diag.info, bg = spec.diag_bg.info })
+    hi("DiagnosticVirtualTextHint", { fg = spec.diag.hint, bg = spec.diag_bg.hint })
+    hi("DiagnosticVirtualTextOk", { fg = spec.diag.ok, bg = spec.diag_bg.ok })
 
-  -- --------------------------------------------------------------------------
-  -- TREESITTER › Variables
-  -- --------------------------------------------------------------------------
+    -- Underlines
+    hi("DiagnosticUnderlineError", { undercurl = true, sp = spec.diag.error })
+    hi("DiagnosticUnderlineWarn", { undercurl = true, sp = spec.diag.warn })
+    hi("DiagnosticUnderlineInfo", { undercurl = true, sp = spec.diag.info })
+    hi("DiagnosticUnderlineHint", { undercurl = true, sp = spec.diag.hint })
+    hi("DiagnosticUnderlineOk", { undercurl = true, sp = spec.diag.ok })
 
-  link("@variable", "Identifier")
-  link("@variable.builtin", "@property")
-  -- link("@variable.parameter", "@property")
-  hi("@variable.parameter", { fg = spec.palette.pblue.base })
-  hi("@variable.member", { fg = syn.builtin1 })
+    -- --------------------------------------------------------------------------
+    -- TREESITTER › Variables
+    -- --------------------------------------------------------------------------
 
-  -- --------------------------------------------------------------------------
-  -- TREESITTER › Constants
-  -- --------------------------------------------------------------------------
+    link("@variable", "Identifier")
+    link("@variable.builtin", "@property")
+    -- link("@variable.parameter", "@property")
+    hi("@variable.parameter", { fg = spec.palette.pblue.base })
+    hi("@variable.member", { fg = syn.builtin1 })
 
-  link("@constant", "Constant")
-  hi("@constant.builtin", { fg = syn.builtin2 })
-  link("@constant.macro", "Macro")
+    -- --------------------------------------------------------------------------
+    -- TREESITTER › Constants
+    -- --------------------------------------------------------------------------
 
-  -- --------------------------------------------------------------------------
-  -- TREESITTER › Strings & characters
-  -- --------------------------------------------------------------------------
+    link("@constant", "Constant")
+    hi("@constant.builtin", { fg = syn.builtin2 })
+    link("@constant.macro", "Macro")
 
-  link("@string", "String")
-  hi("@string.regexp", { fg = syn.regex })
-  hi("@string.escape", { fg = syn.regex, bold = true })
-  link("@string.special", "Special")
-  hi("@string.special.url", { fg = syn.const, italic = true, underline = true })
-  link("@character", "Character")
-  link("@character.special", "SpecialChar")
+    -- --------------------------------------------------------------------------
+    -- TREESITTER › Strings & characters
+    -- --------------------------------------------------------------------------
 
-  -- --------------------------------------------------------------------------
-  -- TREESITTER › Numbers & booleans
-  -- --------------------------------------------------------------------------
+    link("@string", "String")
+    hi("@string.regexp", { fg = syn.regex })
+    hi("@string.escape", { fg = syn.regex, bold = true })
+    link("@string.special", "Special")
+    hi("@string.special.url", { fg = syn.const, italic = true, underline = true })
+    link("@character", "Character")
+    link("@character.special", "SpecialChar")
 
-  link("@boolean", "Boolean")
-  link("@number", "Number")
-  link("@number.float", "Float")
+    -- --------------------------------------------------------------------------
+    -- TREESITTER › Numbers & booleans
+    -- --------------------------------------------------------------------------
 
-  -- --------------------------------------------------------------------------
-  -- TREESITTER › Types
-  -- --------------------------------------------------------------------------
+    link("@boolean", "Boolean")
+    link("@number", "Number")
+    link("@number.float", "Float")
 
-  link("@type", "Type")
-  link("@type.builtin", "Type")
+    -- --------------------------------------------------------------------------
+    -- TREESITTER › Types
+    -- --------------------------------------------------------------------------
 
-  -- --------------------------------------------------------------------------
-  -- TREESITTER › Functions & constructors
-  -- --------------------------------------------------------------------------
+    link("@type", "Type")
+    link("@type.builtin", "Type")
 
-  link("@function", "Function")
-  hi("@function.builtin", { fg = syn.builtin0 })
-  hi("@function.macro", { fg = syn.builtin0 })
-  hi("@function.call.lua", { fg = syn.builtin0 })
-  hi("@constructor", { fg = syn.operator })
+    -- --------------------------------------------------------------------------
+    -- TREESITTER › Functions & constructors
+    -- --------------------------------------------------------------------------
 
-  -- --------------------------------------------------------------------------
-  -- TREESITTER › Keywords
-  -- --------------------------------------------------------------------------
+    link("@function", "Function")
+    hi("@function.builtin", { fg = syn.builtin0 })
+    hi("@function.macro", { fg = syn.builtin0 })
+    hi("@function.call.lua", { fg = syn.builtin0 })
+    hi("@constructor", { fg = syn.operator })
 
-  link("@keyword", "Keyword")
-  -- hi("@keyword.function", { fg = syn.keyword })
-  link("@keyword.function", "Keyword")
-  link("@keyword.operator", "Keyword")
-  -- hi("@keyword.operator", { fg = syn.operator })
-  -- nvimfox: `return` looks like every other keyword (bold, like the default).
-  if syn.return_is_keyword then
-    link("@keyword.return", "Keyword")
-  else
+    -- --------------------------------------------------------------------------
+    -- TREESITTER › Keywords
+    -- --------------------------------------------------------------------------
+
+    link("@keyword", "Keyword")
+    -- hi("@keyword.function", { fg = syn.keyword })
+    link("@keyword.function", "Keyword")
+    link("@keyword.operator", "Keyword")
+    -- hi("@keyword.operator", { fg = syn.operator })
     hi("@keyword.return", { fg = syn.builtin0 })
+    hi("@keyword.luadoc", { fg = spec.palette.magenta.bright })
+    link("@keyword.return.lua", "Keyword")
+    link("@keyword.import", "Include")
+    link("@keyword.storage", "StorageClass")
+    link("@keyword.repeat", "Keyword")
+    link("@keyword.exception", "Exception")
+    link("@keyword.conditional", "Keyword")
+
+    -- --------------------------------------------------------------------------
+    -- TREESITTER › Operators & punctuation
+    -- --------------------------------------------------------------------------
+
+    link("@operator", "Operator")
+    hi("@punctuation.delimiter", { fg = syn.bracket })
+    hi("@punctuation.bracket", { fg = syn.bracket })
+    hi("@punctuation.special", { fg = syn.builtin1 })
+
+    -- --------------------------------------------------------------------------
+    -- TREESITTER › Modules, labels, attributes, properties
+    -- --------------------------------------------------------------------------
+
+    hi("@module", { fg = syn.builtin1 })
+    hi("@module.python", { fg = syn.ident })
+    link("@label", "Label")
+    link("@attribute", "Constant")
+    hi("@property", { fg = syn.field })
+
+    -- --------------------------------------------------------------------------
+    -- TREESITTER › Comments
+    -- --------------------------------------------------------------------------
+
+    link("@comment", "Comment")
+    hi("@comment.error", { fg = spec.bg1, bg = spec.diag.error })
+    hi("@comment.warning", { fg = spec.bg1, bg = spec.diag.warn })
+    hi("@comment.todo", { fg = spec.bg1, bg = spec.diag.hint })
+    hi("@comment.note", { fg = spec.bg1, bg = spec.diag.info })
+
+    -- --------------------------------------------------------------------------
+    -- TREESITTER › Tags (HTML / XML / JSX)
+    -- --------------------------------------------------------------------------
+
+    link("@tag", "Keyword")
+    hi("@tag.attribute", { fg = syn.func, italic = true })
+    hi("@tag.delimiter", { fg = syn.builtin1 })
+
+  else
+    -- nvimfox: a few additions to the default, for readability.
+    -- Types: every type in the default's builtin-type color (cyan).
+    link("@type", "@type.builtin")
+    link("@type.definition", "@type.builtin")
+    -- Namespaces and packages (std::, dplyr::, library(dplyr), using X).
+    hi("@module", { fg = syn.builtin1 })
   end
-  hi("@keyword.luadoc", { fg = spec.palette.magenta.bright })
-  link("@keyword.return.lua", "Keyword")
-  link("@keyword.import", "Include")
-  link("@keyword.storage", "StorageClass")
-  link("@keyword.repeat", "Keyword")
-  link("@keyword.exception", "Exception")
-  link("@keyword.conditional", "Keyword")
-
-  -- --------------------------------------------------------------------------
-  -- TREESITTER › Operators & punctuation
-  -- --------------------------------------------------------------------------
-
-  link("@operator", "Operator")
-  hi("@punctuation.delimiter", { fg = syn.bracket })
-  hi("@punctuation.bracket", { fg = syn.bracket })
-  hi("@punctuation.special", { fg = syn.builtin1 })
-
-  -- --------------------------------------------------------------------------
-  -- TREESITTER › Modules, labels, attributes, properties
-  -- --------------------------------------------------------------------------
-
-  hi("@module", { fg = syn.builtin1 })
-  hi("@module.python", { fg = syn.ident })
-  link("@label", "Label")
-  link("@attribute", "Constant")
-  hi("@property", { fg = syn.field })
-
-  -- --------------------------------------------------------------------------
-  -- TREESITTER › Comments
-  -- --------------------------------------------------------------------------
-
-  link("@comment", "Comment")
-  hi("@comment.error", { fg = spec.bg1, bg = spec.diag.error })
-  hi("@comment.warning", { fg = spec.bg1, bg = spec.diag.warn })
-  hi("@comment.todo", { fg = spec.bg1, bg = spec.diag.hint })
-  hi("@comment.note", { fg = spec.bg1, bg = spec.diag.info })
-
-  -- --------------------------------------------------------------------------
-  -- TREESITTER › Tags (HTML / XML / JSX)
-  -- --------------------------------------------------------------------------
-
-  link("@tag", "Keyword")
-  hi("@tag.attribute", { fg = syn.func, italic = true })
-  hi("@tag.delimiter", { fg = syn.builtin1 })
+  -- Package names in library()/require()/using (queries/{r,julia}).
+  link("@module.package", "@module")
 
   -- --------------------------------------------------------------------------
   -- TREESITTER › Markup (Markdown / LaTeX)
@@ -421,112 +436,115 @@ function M.apply(spec, config)
   hi("@markup.link.label.latex", { fg = syn.keyword })
   link("@markup.link.markdown_inline", "@markup.link.label.markdown_inline")
 
-  -- --------------------------------------------------------------------------
-  -- GIT › Signs
-  -- --------------------------------------------------------------------------
+  if not default then
+    -- --------------------------------------------------------------------------
+    -- GIT › Signs
+    -- --------------------------------------------------------------------------
 
-  hi("GitSignsAdd", { fg = spec.git.add })
-  hi("GitSignsChange", { fg = spec.git.changed })
-  hi("GitSignsDelete", { fg = spec.git.removed })
+    hi("GitSignsAdd", { fg = spec.git.add })
+    hi("GitSignsChange", { fg = spec.git.changed })
+    hi("GitSignsDelete", { fg = spec.git.removed })
 
-  -- --------------------------------------------------------------------------
-  -- fugitive
-  -- --------------------------------------------------------------------------
+    -- --------------------------------------------------------------------------
+    -- fugitive
+    -- --------------------------------------------------------------------------
 
-  hi("fugitiveHash", { fg = syn.field })
+    hi("fugitiveHash", { fg = syn.field })
 
-  -- --------------------------------------------------------------------------
-  -- PLUGINS › Telescope
-  -- --------------------------------------------------------------------------
+    -- --------------------------------------------------------------------------
+    -- PLUGINS › Telescope
+    -- --------------------------------------------------------------------------
 
-  hi("TelescopeBorder", { fg = spec.bg4 })
-  hi("TelescopeSelectionCaret", { fg = spec.palette.orange.base })
-  link("TelescopeSelection", "CursorLine")
-  link("TelescopeMatching", "Search")
+    hi("TelescopeBorder", { fg = spec.bg4 })
+    hi("TelescopeSelectionCaret", { fg = spec.palette.orange.base })
+    link("TelescopeSelection", "CursorLine")
+    link("TelescopeMatching", "Search")
 
-  -- --------------------------------------------------------------------------
-  -- PLUGINS › fzf-lua
-  -- --------------------------------------------------------------------------
+    -- --------------------------------------------------------------------------
+    -- PLUGINS › fzf-lua
+    -- --------------------------------------------------------------------------
 
-  hi("FzfLuaNormal", { fg = spec.fg1, bg = spec.bg1 })
-  hi("FzfLuaBorder", { fg = spec.fg3, bg = spec.bg1 })
-  hi("FzfLuaTitle", { fg = spec.fg3, bg = spec.bg1, bold = true })
-  link("FzfLuaPreviewNormal", "FzfLuaNormal")
-  link("FzfLuaPreviewBorder", "FzfLuaBorder")
-  link("FzfLuaPreviewTitle", "FzfLuaTitle")
+    hi("FzfLuaNormal", { fg = spec.fg1, bg = spec.bg1 })
+    hi("FzfLuaBorder", { fg = spec.fg3, bg = spec.bg1 })
+    hi("FzfLuaTitle", { fg = spec.fg3, bg = spec.bg1, bold = true })
+    link("FzfLuaPreviewNormal", "FzfLuaNormal")
+    link("FzfLuaPreviewBorder", "FzfLuaBorder")
+    link("FzfLuaPreviewTitle", "FzfLuaTitle")
 
-  -- --------------------------------------------------------------------------
-  -- PLUGINS › Snacks
-  -- --------------------------------------------------------------------------
+    -- --------------------------------------------------------------------------
+    -- PLUGINS › Snacks
+    -- --------------------------------------------------------------------------
 
-  hi("SnacksPickerTitle", { fg = spec.fg3, bg = spec.bg1, bold = true })
-  link("SnacksTitle", "SnacksPickerTitle")
+    hi("SnacksPickerTitle", { fg = spec.fg3, bg = spec.bg1, bold = true })
+    link("SnacksTitle", "SnacksPickerTitle")
 
-  -- --------------------------------------------------------------------------
-  -- PLUGINS › nvim-cmp
-  -- --------------------------------------------------------------------------
+    -- --------------------------------------------------------------------------
+    -- PLUGINS › nvim-cmp
+    -- --------------------------------------------------------------------------
 
-  hi("CmpDocumentation", { fg = spec.fg1, bg = spec.bg0 })
-  hi("CmpDocumentationBorder", { fg = spec.sel0, bg = spec.bg0 })
-  hi("CmpItemAbbr", { fg = spec.fg1 })
-  hi("CmpItemAbbrMatch", { fg = syn.func })
-  hi("CmpItemAbbrMatchFuzzy", { fg = syn.func })
-  link("CmpItemKindDefault", "Identifier")
-  link("CmpItemKindFunction", "Function")
-  link("CmpItemKindMethod", "Function")
-  link("CmpItemKindVariable", "Identifier")
-  link("CmpItemKindConstant", "Constant")
-  link("CmpItemKindClass", "Type")
-  link("CmpItemKindStruct", "Type")
-  link("CmpItemKindKeyword", "Keyword")
-  link("CmpItemKindOperator", "Operator")
-  link("CmpItemMenu", "Comment")
+    hi("CmpDocumentation", { fg = spec.fg1, bg = spec.bg0 })
+    hi("CmpDocumentationBorder", { fg = spec.sel0, bg = spec.bg0 })
+    hi("CmpItemAbbr", { fg = spec.fg1 })
+    hi("CmpItemAbbrMatch", { fg = syn.func })
+    hi("CmpItemAbbrMatchFuzzy", { fg = syn.func })
+    link("CmpItemKindDefault", "Identifier")
+    link("CmpItemKindFunction", "Function")
+    link("CmpItemKindMethod", "Function")
+    link("CmpItemKindVariable", "Identifier")
+    link("CmpItemKindConstant", "Constant")
+    link("CmpItemKindClass", "Type")
+    link("CmpItemKindStruct", "Type")
+    link("CmpItemKindKeyword", "Keyword")
+    link("CmpItemKindOperator", "Operator")
+    link("CmpItemMenu", "Comment")
 
-  -- --------------------------------------------------------------------------
-  -- PLUGINS › blink.cmp
-  -- --------------------------------------------------------------------------
+    -- --------------------------------------------------------------------------
+    -- PLUGINS › blink.cmp
+    -- --------------------------------------------------------------------------
 
-  hi("BlinkCmpMenu", { bg = spec.bg1, fg = spec.fg1 })
-  hi("BlinkCmpMenuBorder", { bg = spec.bg1, fg = spec.fg3 })
-  hi("BlinkCmpMenuSelection", { bg = spec.sel1, fg = spec.fg1, bold = true })
-  hi("BlinkCmpDocSeparator", { bg = spec.bg1, fg = spec.palette.blue.base })
-  hi("BlinkCmpLabelMatch", { fg = spec.palette.blue.bright, bold = true })
-  link("BlinkCmpDoc", "BlinkCmpMenu")
-  link("BlinkCmpDocBorder", "BlinkCmpMenuBorder")
-  link("BlinkCmpSignatureHelp", "BlinkCmpMenu")
-  link("BlinkCmpSignatureHelpBorder", "BlinkCmpMenuBorder")
+    hi("BlinkCmpMenu", { bg = spec.bg1, fg = spec.fg1 })
+    hi("BlinkCmpMenuBorder", { bg = spec.bg1, fg = spec.fg3 })
+    hi("BlinkCmpMenuSelection", { bg = spec.sel1, fg = spec.fg1, bold = true })
+    hi("BlinkCmpDocSeparator", { bg = spec.bg1, fg = spec.palette.blue.base })
+    hi("BlinkCmpLabelMatch", { fg = spec.palette.blue.bright, bold = true })
+    link("BlinkCmpDoc", "BlinkCmpMenu")
+    link("BlinkCmpDocBorder", "BlinkCmpMenuBorder")
+    link("BlinkCmpSignatureHelp", "BlinkCmpMenu")
+    link("BlinkCmpSignatureHelpBorder", "BlinkCmpMenuBorder")
 
-  -- --------------------------------------------------------------------------
-  -- PLUGINS › which-key
-  -- --------------------------------------------------------------------------
+    -- --------------------------------------------------------------------------
+    -- PLUGINS › which-key
+    -- --------------------------------------------------------------------------
 
-  link("WhichKey", "Identifier")
-  link("WhichKeyGroup", "Function")
-  link("WhichKeyDesc", "Keyword")
-  link("WhichKeySeparator", "Comment")
-  link("WhichKeyFloat", "NormalFloat")
-  link("WhichKeyValue", "Comment")
+    link("WhichKey", "Identifier")
+    link("WhichKeyGroup", "Function")
+    link("WhichKeyDesc", "Keyword")
+    link("WhichKeySeparator", "Comment")
+    link("WhichKeyFloat", "NormalFloat")
+    link("WhichKeyValue", "Comment")
 
-  -- --------------------------------------------------------------------------
-  -- PLUGINS › lazy.nvim
-  -- --------------------------------------------------------------------------
+    -- --------------------------------------------------------------------------
+    -- PLUGINS › lazy.nvim
+    -- --------------------------------------------------------------------------
 
-  hi("LazyH1", { fg = spec.bg1, bg = spec.diag.hint })
+    hi("LazyH1", { fg = spec.bg1, bg = spec.diag.hint })
 
-  -- --------------------------------------------------------------------------
-  -- PLUGINS › mini.statusline
-  -- --------------------------------------------------------------------------
+    -- --------------------------------------------------------------------------
+    -- PLUGINS › mini.statusline
+    -- --------------------------------------------------------------------------
 
-  hi("MiniStatuslineModeNormal",  { fg = spec.bg1, bg = spec.palette.blue.base, bold = true })
-  hi("MiniStatuslineModeInsert",  { fg = spec.bg1, bg = spec.palette.green.base, bold = true })
-  hi("MiniStatuslineModeVisual",  { fg = spec.bg1, bg = spec.palette.magenta.base, bold = true })
-  hi("MiniStatuslineModeReplace", { fg = spec.bg1, bg = spec.palette.red.base, bold = true })
-  hi("MiniStatuslineModeCommand", { fg = spec.bg1, bg = spec.palette.yellow.base, bold = true })
-  hi("MiniStatuslineModeOther",   { fg = spec.bg1, bg = spec.palette.cyan.base, bold = true })
-  hi("MiniStatuslineDevinfo",     { fg = spec.fg1, bg = spec.bg2 })
-  hi("MiniStatuslineFilename",    { fg = spec.fg3, bg = spec.bg0 })
-  hi("MiniStatuslineFileinfo",    { fg = spec.fg2, bg = spec.bg2 })
-  hi("MiniStatuslineInactive",    { fg = spec.fg3, bg = spec.bg0 })
+    hi("MiniStatuslineModeNormal",  { fg = spec.bg1, bg = spec.palette.blue.base, bold = true })
+    hi("MiniStatuslineModeInsert",  { fg = spec.bg1, bg = spec.palette.green.base, bold = true })
+    hi("MiniStatuslineModeVisual",  { fg = spec.bg1, bg = spec.palette.magenta.base, bold = true })
+    hi("MiniStatuslineModeReplace", { fg = spec.bg1, bg = spec.palette.red.base, bold = true })
+    hi("MiniStatuslineModeCommand", { fg = spec.bg1, bg = spec.palette.yellow.base, bold = true })
+    hi("MiniStatuslineModeOther",   { fg = spec.bg1, bg = spec.palette.cyan.base, bold = true })
+    hi("MiniStatuslineDevinfo",     { fg = spec.fg1, bg = spec.bg2 })
+    hi("MiniStatuslineFilename",    { fg = spec.fg3, bg = spec.bg0 })
+    hi("MiniStatuslineFileinfo",    { fg = spec.fg2, bg = spec.bg2 })
+    hi("MiniStatuslineInactive",    { fg = spec.fg3, bg = spec.bg0 })
+
+  end
 
   -- --------------------------------------------------------------------------
   -- RMD / Pandoc ref highlighting (matchadd — overrides treesitter bold spans)
@@ -575,24 +593,40 @@ function M.apply(spec, config)
     return bt ~= "terminal" and bt ~= "prompt"
   end
 
+  -- Window-local only (like :setlocal): `vim.wo[wn].x = v` also sets the
+  -- global value, which new windows inherit.
+  local function get_local(wn, name)
+    return vim.api.nvim_get_option_value(name, { win = wn })
+  end
+  local function set_local(wn, name, value)
+    vim.api.nvim_set_option_value(name, value, { win = wn, scope = "local" })
+  end
+
   local function mark_cursorline(wn)
     if vim.w[wn].nightfox_cul == nil then
-      vim.w[wn].nightfox_cul = { cul = vim.wo[wn].cursorline, opt = vim.wo[wn].cursorlineopt }
+      vim.w[wn].nightfox_cul = { cul = get_local(wn, "cursorline"), opt = get_local(wn, "cursorlineopt") }
     end
-    vim.wo[wn].cursorline = true
-    local opt = vim.wo[wn].cursorlineopt
+    set_local(wn, "cursorline", true)
+    local opt = get_local(wn, "cursorlineopt")
     if not (opt:find("line") or opt:find("both")) then
-      vim.wo[wn].cursorlineopt = opt .. ",line"
+      set_local(wn, "cursorlineopt", opt .. ",line")
     end
   end
 
   local function unmark_cursorline(wn)
     local saved = vim.w[wn].nightfox_cul
     if saved == nil then
+      -- A new window (e.g. :tab split, :tab te) copies the local options of
+      -- the window it was opened from, which may already be marked (a new
+      -- tab leaves the old window first). Undo the copied mark.
+      if get_local(wn, "cursorlineopt") == vim.go.cursorlineopt .. ",line" then
+        set_local(wn, "cursorlineopt", vim.go.cursorlineopt)
+        set_local(wn, "cursorline", vim.go.cursorline)
+      end
       return
     end
-    vim.wo[wn].cursorline = saved.cul
-    vim.wo[wn].cursorlineopt = saved.opt
+    set_local(wn, "cursorline", saved.cul)
+    set_local(wn, "cursorlineopt", saved.opt)
     vim.w[wn].nightfox_cul = nil
   end
 
@@ -616,8 +650,8 @@ function M.apply(spec, config)
     if rnvim_ft[ft] or rnvim_ft[base_ft] then
       targets = targets == "" and "Title:RNvimTitle" or (targets .. ",Title:RNvimTitle")
     end
-    if vim.api.nvim_get_option_value("winhighlight", { win = wn }) ~= targets then
-      vim.api.nvim_set_option_value("winhighlight", targets, { win = wn })
+    if get_local(wn, "winhighlight") ~= targets then
+      set_local(wn, "winhighlight", targets)
     end
   end
 
@@ -714,7 +748,7 @@ function M.apply_dim_inactive(spec, factor, config)
   local syn = spec.syntax
   local groups = {
     NormalNCDim = { fg = dim(spec.fg1), bg = C.blend_hex(spec.bg1, spec.bg0, 0.7) },
-    CommentDim = { fg = dim(syn.comment), italic = syn.comment_italic ~= false },
+    CommentDim = { fg = dim(syn.comment), italic = true },
     ConstantDim = { fg = dim(syn.const) },
     StringDim = { fg = dim(syn.string) },
     NumberDim = { fg = dim(syn.number) },

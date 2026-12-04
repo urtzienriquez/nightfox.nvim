@@ -106,6 +106,12 @@ function M.load(name)
   vim.o.termguicolors = true
   vim.g.colors_name = name
   vim.o.background = raw.meta.light and "light" or "dark"
+  if spec.default_syntax then
+    -- nvimfox builds on Neovim's default colorscheme: `hi clear` restores it
+    -- for the 'background' just set (and unsets colors_name).
+    vim.cmd("hi clear")
+    vim.g.colors_name = name
+  end
 
   local hl = require("nightfox.highlights")
   hl.apply(spec, M.config)
@@ -114,11 +120,12 @@ function M.load(name)
     M.config.on_load(spec, palette)
   end
 
-  if M.config.terminal_colors then
+  -- nvimfox keeps the default's terminal colors and has no dimmed syntax.
+  if M.config.terminal_colors and not spec.default_syntax then
     hl.apply_terminal(palette)
   end
 
-  if M.config.dim_inactive then
+  if M.config.dim_inactive and not spec.default_syntax then
     local factor = type(M.config.dim_inactive) == "number" and M.config.dim_inactive or 0.4
     hl.apply_dim_inactive(spec, factor, M.config)
   end

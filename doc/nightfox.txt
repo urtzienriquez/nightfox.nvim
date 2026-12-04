@@ -24,14 +24,17 @@ colorscheme with two theme families, each with a dark and a light variant:
   nvimfox         dark                                       *nvimfox-theme*
   nvimfox-light   light                                *nvimfox-light-theme*
 
-nvimfox is Neovim's built-in colorscheme, extended: it uses only Neovim's own
-palette (`NvimDark*`/`NvimLight*`) and keeps its diff colors. Keywords
-(bold), numbers, constants and parameters stay plain like the default; it
-adds a few colors (types, fields and members, builtin calls, purple
-macros/preprocessor; comments plain grey, red only for errors and
-deletions) and gets all the extras of this plugin
-(statusline, inactive cursor line, code-block backgrounds). Choose the family
-for the automatic dark/light selection with |nightfox-options-style|.
+nvimfox is Neovim's built-in colorscheme as is (syntax, UI, diff colors),
+with this plugin's extras (statusline, inactive cursor line, code-block
+backgrounds, the LaTeX/Rnoweb/jnoweb and R Markdown highlights) and a few
+small additions for readability:
+- every type in the default's builtin-type color (cyan),
+- namespaces and packages in soft blue (`std::`, `dplyr::`,
+  `library(dplyr)`, Julia `using`),
+- diagnostic virtual text (errors, warnings, ...) on a tinted background.
+The `dim_inactive` and `terminal_colors` options don't apply to it. Choose
+the family for the automatic dark/light selection with
+|nightfox-options-style|.
 
 There is no compilation step, no extra foxes and no Vim compatibility layer.
 

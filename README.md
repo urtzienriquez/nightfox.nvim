@@ -7,7 +7,7 @@ I rewrote and removed most of the original repo's code, I tweaked the colors to 
 This is just a minimal Lua-only Neovim colorscheme plugin with two theme families, each with a dark and a light variant:
 
 - **nightfox** (dark) / **dayfox** (light): my tweaked nightfox colors.
-- **nvimfox** (dark) / **nvimfox-light** (light): Neovim's built-in colorscheme, extended. It uses only Neovim's own palette (`NvimDark*`/`NvimLight*`) and keeps its diff colors, keeps keywords (bold), numbers, constants and parameters plain like the default, and adds a few colors (types, fields and members, builtin calls, purple macros/preprocessor; comments plain grey and nothing red except errors and deletions) and gets all the extras below (statusline, inactive cursor line, code-block backgrounds).
+- **nvimfox** (dark) / **nvimfox-light** (light): Neovim's built-in colorscheme as is (syntax, UI, diff colors), with this plugin's extras (statusline, inactive cursor line, code-block backgrounds, the LaTeX/Rnoweb/jnoweb and R Markdown highlights) and a few small additions for readability: every type in the default's builtin-type color (cyan), namespaces and packages in soft blue (`std::`, `dplyr::`, `library(dplyr)`, Julia `using`), and diagnostic virtual text (errors, warnings, ...) on a tinted background. The `dim_inactive` and `terminal_colors` options don't apply to it.
 
 No compilation step, no extra foxes, no Vim compatibility layer.
 

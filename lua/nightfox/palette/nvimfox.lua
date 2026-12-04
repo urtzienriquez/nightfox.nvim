@@ -1,8 +1,7 @@
--- nvimfox: Neovim's built-in (dark) colorscheme, extended. Uses only Nvim's
--- own palette (NvimDark*/NvimLight*). Keywords, numbers, constants and
--- parameters stay plain and comments non-italic like the default; it adds
--- color to types, fields and members, builtins and macros (purple; red is
--- kept for errors and deletions only).
+-- nvimfox: Neovim's built-in (dark) colorscheme, with this plugin's
+-- features (statusline, inactive cursor line, code blocks, LaTeX/Rnoweb/
+-- R Markdown highlights) and a few additions: types in the builtin-type
+-- color, namespaces/packages, tinted diagnostic virtual text.
 local C = require("nightfox.color")
 
 local meta = {
@@ -51,7 +50,7 @@ local palette = {
   -- Nvim's palette has no orange/pink/extra blues: reuse the closest hues.
   orange = yellow,
   pink = magenta,
-  pblue = C.make_shade(nv.light_grey2, 0.15, -0.15), -- @variable.parameter: plain text
+  pblue = C.make_shade(nv.light_grey2, 0.15, -0.15),
   ecyan = cyan,
 
   comment = nv.light_grey4,
@@ -86,33 +85,15 @@ local function generate_spec(pal)
     sel1 = pal.sel1,
   }
 
-  -- Same roles as the default where it has one (String green, Function
-  -- cyan, Comment grey), plus colors for what the default leaves plain.
+  -- Syntax is Neovim's default (spec.default_syntax). These few colors are
+  -- for this plugin's additions: namespaces/packages and
+  -- the LaTeX/Rnoweb/R Markdown highlights.
+  spec.default_syntax = true
   spec.syntax = {
-    bracket = spec.fg2,
-    builtin0 = pal.cyan.dim, -- builtin functions, calls, return
-    builtin1 = pal.blue.dim, -- members, modules, special punctuation
-    builtin2 = spec.fg1, -- builtin constants (nil, true): plain, like the default
-    builtin3 = pal.magenta.base, -- no red in syntax: purple instead
-    comment = pal.comment,
-    comment_italic = false, -- plain comments, like the default
-    conditional = pal.magenta.base,
-    const = spec.fg1,
-    dep = spec.fg3,
-    field = pal.blue.dim,
-    func = pal.cyan.base,
-    ident = spec.fg1,
-    keyword = pal.magenta.base,
-    return_is_keyword = true, -- `return` bold plain like other keywords
-    number = spec.fg1,
-    boolean = spec.fg1,
-    operator = spec.fg2,
-    preproc = pal.magenta.base, -- macros/preprocessor: purple (no red)
-    regex = pal.yellow.dim,
-    statement = pal.magenta.base,
-    string = pal.green.base,
-    type = pal.blue.base,
-    variable = spec.fg1,
+    builtin1 = pal.blue.dim, -- namespaces/packages, markdown inline code
+    conditional = pal.magenta.base, -- Rnoweb/jnoweb chunk headers
+    func = pal.cyan.base, -- the default's Function cyan: R.nvim title
+    keyword = pal.magenta.base, -- citations and refs in R Markdown/LaTeX
   }
 
   spec.diag = {
@@ -123,38 +104,10 @@ local function generate_spec(pal)
     ok = pal.green.base,
   }
 
-  spec.diag_bg = {
-    error = C.blend_hex(spec.bg1, spec.diag.error, 0.15),
-    warn = C.blend_hex(spec.bg1, spec.diag.warn, 0.15),
-    info = C.blend_hex(spec.bg1, spec.diag.info, 0.15),
-    hint = C.blend_hex(spec.bg1, spec.diag.hint, 0.15),
-    ok = C.blend_hex(spec.bg1, spec.diag.ok, 0.15),
-  }
-
-  -- Neovim's own diff colors (unchanged from the default colorscheme).
-  spec.diff = {
-    fg = nv.light_grey1,
-    add = nv.dark_green,
-    change = nv.dark_grey4,
-    text = nv.dark_cyan,
-    delete = nil, -- no bg, just bold red filler
-    delete_fg = nv.light_red,
-  }
-
-  -- Statusline/tabline exactly as in Neovim's default colorscheme.
+  -- Flat statusline segments, like Neovim's default (statusline.lua);
+  -- inactive text in the default's StatusLineNC fg.
   spec.ui = {
-    statusline = { fg = nv.light_grey2, bg = nv.dark_grey4 },
-    statusline_nc = { fg = nv.light_grey3, bg = nv.dark_grey3 },
-    tabline_sel = { fg = spec.fg1, bg = spec.bg1 }, -- default: fg=fg bg=bg
-    remote = { fg = nv.light_grey1, bg = nv.dark_green }, -- default links DiffAdd
-  }
-
-  spec.git = {
-    add = pal.green.base,
-    removed = pal.red.base,
-    changed = pal.cyan.base, -- the default's "Changed" is cyan
-    conflict = pal.yellow.base,
-    ignored = pal.comment,
+    statusline_nc = { fg = nv.light_grey3 },
   }
 
   return spec
