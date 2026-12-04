@@ -22,6 +22,9 @@ function M.apply(spec, config)
   -- nvimfox: Neovim's default colorscheme (restored by `hi clear` in load())
   -- stays as is; only this plugin's features and a few additions are set.
   local default = spec.default_syntax
+  -- Cleared on every load, so nightfox/dayfox don't inherit nvimfox's
+  -- cmdline Pmenu switch.
+  local cmdline_pmenu_group = vim.api.nvim_create_augroup("NightfoxCmdlinePmenu", { clear = true })
 
   if not default then
     -- --------------------------------------------------------------------------
@@ -165,6 +168,27 @@ function M.apply(spec, config)
         end
       end
     end
+    -- Floats (completion menu, documentation, signature help, mini.clue,
+    -- ...) on the editor background; 'winborder' keeps them apart.
+    local normal_hl = vim.api.nvim_get_hl(0, { name = "Normal" })
+    local float_pmenu = { bg = normal_hl.bg }
+    -- The cmdline completion menu has no border: keep the default's grey
+    -- there, so it doesn't blend with the buffer text behind it.
+    local cmdline_pmenu = vim.api.nvim_get_hl(0, { name = "Pmenu", link = false })
+    hi("Pmenu", float_pmenu)
+    hi("NormalFloat", { bg = normal_hl.bg })
+    vim.api.nvim_create_autocmd("CmdlineEnter", {
+      group = cmdline_pmenu_group,
+      callback = function()
+        hi("Pmenu", cmdline_pmenu)
+      end,
+    })
+    vim.api.nvim_create_autocmd("CmdlineLeave", {
+      group = cmdline_pmenu_group,
+      callback = function()
+        hi("Pmenu", float_pmenu)
+      end,
+    })
     -- Groups used by this plugin's features (inactive-window cursor line
     -- and cursor line number), on top of the default UI.
     hi("CursorLineNC", { underdashed = true, sp = spec.fg3 })

@@ -31,8 +31,12 @@ local nv = {
   light_cyan = "#8cf8f7",
 }
 
+-- Strings: a muted version of NvimLightGreen (same hue, ~35% less
+-- saturated, slightly darker), softer on the dark background.
+local muted_green = "#aed8b6"
+
 local red = C.make_shade(nv.light_red, 0.15, -0.15)
-local green = C.make_shade(nv.light_green, 0.15, -0.15)
+local green = C.make_shade(muted_green, 0.15, -0.15)
 local yellow = C.make_shade(nv.light_yellow, 0.15, -0.15)
 local blue = C.make_shade(nv.light_blue, 0.15, -0.15)
 local magenta = C.make_shade(nv.light_magenta, 0.15, -0.15)
@@ -89,8 +93,11 @@ local function generate_spec(pal)
   -- for this plugin's additions: namespaces/packages and
   -- the LaTeX/Rnoweb/R Markdown highlights.
   spec.default_syntax = true
-  -- Softer white: every default group using NvimLightGrey2 gets fg1 instead.
-  spec.recolor = { [nv.light_grey2] = pal.fg1 }
+  -- Softer colors: every default group using these gets the softer one.
+  spec.recolor = {
+    [nv.light_grey2] = pal.fg1, -- white
+    [nv.light_green] = muted_green, -- strings
+  }
   spec.syntax = {
     builtin1 = pal.blue.dim, -- namespaces/packages, markdown inline code
     conditional = pal.magenta.base, -- Rnoweb/jnoweb chunk headers
