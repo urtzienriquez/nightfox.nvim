@@ -31,16 +31,28 @@ local nv = {
   light_cyan = "#8cf8f7",
 }
 
--- Strings: a muted version of NvimLightGreen (same hue, ~35% less
--- saturated, slightly darker), softer on the dark background.
-local muted_green = "#aed8b6"
+-- Night-friendly brightness (closer to nightfox's levels): a slightly
+-- lifted background, dimmer text and comments, and Nvim's hues dimmed so
+-- every color stays below the text's brightness (contrast ~7-9:1 instead
+-- of 12-15:1). Same hues as the default.
+local night = {
+  bg = "#17191e", -- default: NvimDarkGrey2 #14161b
+  fg = nv.light_grey3, -- default text: NvimLightGrey2 #e0e2ea
+  comment = "#7d8086", -- default: NvimLightGrey4 #9b9ea4
+  red = "#cf9c96",
+  green = "#90b89a",
+  yellow = "#cdb779",
+  blue = "#86b1cf",
+  magenta = "#cfa4cf",
+  cyan = "#6fc6c5",
+}
 
-local red = C.make_shade(nv.light_red, 0.15, -0.15)
-local green = C.make_shade(muted_green, 0.15, -0.15)
-local yellow = C.make_shade(nv.light_yellow, 0.15, -0.15)
-local blue = C.make_shade(nv.light_blue, 0.15, -0.15)
-local magenta = C.make_shade(nv.light_magenta, 0.15, -0.15)
-local cyan = C.make_shade(nv.light_cyan, 0.15, -0.15)
+local red = C.make_shade(night.red, 0.15, -0.15)
+local green = C.make_shade(night.green, 0.15, -0.15)
+local yellow = C.make_shade(night.yellow, 0.15, -0.15)
+local blue = C.make_shade(night.blue, 0.15, -0.15)
+local magenta = C.make_shade(night.magenta, 0.15, -0.15)
+local cyan = C.make_shade(night.cyan, 0.15, -0.15)
 
 local palette = {
   black = C.make_shade(nv.dark_grey3, 0.15, -0.15),
@@ -57,16 +69,16 @@ local palette = {
   pblue = C.make_shade(nv.light_grey2, 0.15, -0.15),
   ecyan = cyan,
 
-  comment = nv.light_grey4,
+  comment = night.comment,
 
   bg0 = nv.dark_grey1, -- statusline, darkest
-  bg1 = nv.dark_grey2, -- editor (Normal)
-  bg2 = C.blend_hex(nv.dark_grey2, nv.dark_grey3, 0.5),
+  bg1 = night.bg, -- editor (Normal)
+  bg2 = C.blend_hex(night.bg, nv.dark_grey3, 0.5),
   bg3 = nv.dark_grey3, -- cursorline
   bg4 = nv.dark_grey4,
 
   fg0 = nv.light_grey1,
-  fg1 = "#d2d4db", -- Normal text: the default's white (light_grey2), a bit softer
+  fg1 = night.fg, -- Normal text
   fg2 = nv.light_grey3,
   fg3 = C.blend_hex(nv.dark_grey4, nv.light_grey4, 0.6), -- line numbers, muted UI
 
@@ -93,10 +105,18 @@ local function generate_spec(pal)
   -- for this plugin's additions: namespaces/packages and
   -- the LaTeX/Rnoweb/R Markdown highlights.
   spec.default_syntax = true
-  -- Softer colors: every default group using these gets the softer one.
+  -- Night-friendly colors: every default group using one of these gets the
+  -- dimmer one (fg, bg or sp).
   spec.recolor = {
-    [nv.light_grey2] = pal.fg1, -- white
-    [nv.light_green] = muted_green, -- strings
+    [nv.dark_grey2] = night.bg,
+    [nv.light_grey2] = night.fg,
+    [nv.light_grey4] = night.comment,
+    [nv.light_red] = night.red,
+    [nv.light_green] = night.green,
+    [nv.light_yellow] = night.yellow,
+    [nv.light_blue] = night.blue,
+    [nv.light_magenta] = night.magenta,
+    [nv.light_cyan] = night.cyan,
   }
   spec.syntax = {
     builtin1 = pal.blue.dim, -- namespaces/packages, markdown inline code
