@@ -55,6 +55,7 @@ require("nightfox").setup({
     terminal_colors = true,   -- set vim.g.terminal_color_* variables
     dim_inactive    = false,  -- dim inactive windows (see below)
     active_gutter   = false,  -- darker gutter in the focused window
+    inactive_cursorline = true, -- dashed underline on the cursor line of inactive windows
     code_block_bg   = true,   -- tinted background on fenced code blocks in markdown/quarto/rmd
     statusline      = true,   -- built-in statusline (disabled if a statusline plugin is detected)
     on_load         = nil,    -- callback for highlight/palette overrides (see below)
@@ -101,6 +102,16 @@ Gives the gutter (line numbers, sign column, fold column) a darker background (`
 
 ```lua
 require("nightfox").setup({ active_gutter = true })
+```
+
+---
+
+### `inactive_cursorline` (boolean, default: `true`)
+
+When you leave a window, its cursor line gets a dashed underline (`CursorLineNC`), so you can see where the cursor will be when you go back. `cursorline` is turned on in that window while it's inactive, and its own `cursorline`/`cursorlineopt` values come back when you return. Floating, terminal and prompt windows are skipped.
+
+```lua
+require("nightfox").setup({ inactive_cursorline = false })
 ```
 
 ---

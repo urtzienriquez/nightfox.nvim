@@ -9,6 +9,7 @@ M.config = {
   terminal_colors = true,
   dim_inactive = false,
   active_gutter = false, -- darker (bg0) gutter in the focused window
+  inactive_cursorline = true, -- dashed underline on the cursor line of inactive windows
   code_block_bg = true, -- full-line bg tint on fenced code blocks
   statusline = true, -- set to false to disable the built-in statusline
 }
@@ -65,7 +66,7 @@ function M.load(name)
 
   if M.config.dim_inactive then
     local factor = type(M.config.dim_inactive) == "number" and M.config.dim_inactive or 0.4
-    hl.apply_dim_inactive(spec, factor)
+    hl.apply_dim_inactive(spec, factor, M.config)
   end
 
   if M.config.code_block_bg ~= false then

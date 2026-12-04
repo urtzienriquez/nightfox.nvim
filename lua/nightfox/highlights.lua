@@ -41,6 +41,8 @@ function M.apply(spec, config)
 
   hi("Cursor", { fg = spec.bg1, bg = spec.fg1 })
   hi("CursorLine", { bg = spec.bg3 })
+  -- Cursor line of inactive windows: just a dashed underline, no bg.
+  hi("CursorLineNC", { underdashed = true, sp = spec.fg3 })
   hi("CursorLineNr", { bg = gutter_bg, fg = spec.diag.warn, bold = true })
   hi("CursorLineNrNC", { fg = spec.fg3, bold = true })
   hi("MsgArea", { fg = spec.fg1, bg = spec.bg1 })
@@ -529,6 +531,41 @@ function M.apply(spec, config)
     return vim.fn.line("$") == 1 and vim.fn.getline(1) == ""
   end
 
+  -- Inactive-window cursor marker: in a window you leave, the cursor line
+  -- gets a dashed underline (CursorLineNC) so you can see where you'll land
+  -- when you come back. 'cursorline' is forced on while inactive and the
+  -- window's own values are restored on re-entry.
+  local inactive_cul = not (config and config.inactive_cursorline == false)
+
+  local function cul_eligible(wn)
+    if vim.api.nvim_win_get_config(wn).relative ~= "" then
+      return false
+    end
+    local bt = vim.bo.buftype
+    return bt ~= "terminal" and bt ~= "prompt"
+  end
+
+  local function mark_cursorline(wn)
+    if vim.w[wn].nightfox_cul == nil then
+      vim.w[wn].nightfox_cul = { cul = vim.wo[wn].cursorline, opt = vim.wo[wn].cursorlineopt }
+    end
+    vim.wo[wn].cursorline = true
+    local opt = vim.wo[wn].cursorlineopt
+    if not (opt:find("line") or opt:find("both")) then
+      vim.wo[wn].cursorlineopt = opt .. ",line"
+    end
+  end
+
+  local function unmark_cursorline(wn)
+    local saved = vim.w[wn].nightfox_cul
+    if saved == nil then
+      return
+    end
+    vim.wo[wn].cursorline = saved.cul
+    vim.wo[wn].cursorlineopt = saved.opt
+    vim.w[wn].nightfox_cul = nil
+  end
+
   local function set_gutter(force_dim)
     local wn = vim.api.nvim_get_current_win()
     local ft = vim.bo.filetype
@@ -537,6 +574,14 @@ function M.apply(spec, config)
     local targets = ""
     if dim then
       targets = GUTTER_NC
+    end
+    if inactive_cul then
+      if force_dim and cul_eligible(wn) then
+        mark_cursorline(wn)
+        targets = targets .. ",CursorLine:CursorLineNC"
+      elseif not force_dim then
+        unmark_cursorline(wn)
+      end
     end
     if rnvim_ft[ft] or rnvim_ft[base_ft] then
       targets = targets == "" and "Title:RNvimTitle" or (targets .. ",Title:RNvimTitle")
@@ -629,7 +674,7 @@ end
 -- M.apply_dim_inactive
 -- ============================================================================
 
-function M.apply_dim_inactive(spec, factor)
+function M.apply_dim_inactive(spec, factor, config)
   local C = require("nightfox.color")
 
   local function dim(hex)
@@ -673,6 +718,11 @@ function M.apply_dim_inactive(spec, factor)
     "Operator:OperatorDim",
     "Special:SpecialDim",
   }, ",")
+  -- Runs after the NightfoxGutterNC handler and replaces its winhighlight,
+  -- so keep the inactive cursor-line marker here too.
+  if not (config and config.inactive_cursorline == false) then
+    winhighlight = winhighlight .. ",CursorLine:CursorLineNC"
+  end
 
   local group = vim.api.nvim_create_augroup("NightfoxDimInactive", { clear = true })
   vim.api.nvim_create_autocmd({ "WinLeave", "FocusLost" }, {
